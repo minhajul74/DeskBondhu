@@ -63,23 +63,28 @@ $env:REMOTESOFT_PROFILE = 'second'; dotnet run --project src/RemoteSoft.App
 ## Making a release
 
 1. Raise `Version` in `src/RemoteSoft.App/RemoteSoft.App.csproj` and run `dotnet test`.
-2. Build a folder that runs without installing .NET:
+2. Build one `RemoteSoft.exe` that runs without installing .NET:
 
 ```powershell
-dotnet publish src/RemoteSoft.App -c Release -r win-x64 --self-contained -o publish/RemoteSoft
+dotnet publish src/RemoteSoft.App -c Release -r win-x64 -p:DebugType=none -o publish/release
 ```
 
 3. Zip it:
 
 ```powershell
-Compress-Archive publish/RemoteSoft publish/RemoteSoft-win-x64.zip -Force
+Compress-Archive publish/release/RemoteSoft.exe publish/RemoteSoft-win-x64.zip -Force
 ```
 
 4. On GitHub, open **Releases**, choose **Draft a new release**, create a tag such as `v0.1.0`, attach the zip and publish.
 
-The zip contains your `appsettings.Local.json`, so everyone who has it can see the Project URL and publishable key. These are made to be public; the database rules protect the data.
+The exe contains your `appsettings.Local.json`, so everyone who has it can see the Project URL and publishable key. These are made to be public; the database rules protect the data.
 
-Friends unzip the whole folder and start `RemoteSoft.exe`. The app is not code-signed, so Windows SmartScreen may warn about an unknown publisher.
+Friends need 64-bit Windows 10 or 11. They unzip the file and start `RemoteSoft.exe`; nothing is installed. The app is not code-signed, which has two effects:
+
+- SmartScreen may show "Windows protected your PC". **More info**, then **Run anyway** starts the app.
+- On Windows 11 PCs with [Smart App Control](https://support.microsoft.com/windows/smart-app-control-faq-285ea03d-fa88-4d56-882e-6698afdb7003) turned on, Windows can block the app with no way to allow just this one. The lasting fix is to sign the app.
+
+If RemoteSoft closes because of an unexpected error, it shows a message and writes `%LOCALAPPDATA%\RemoteSoft\error.log`.
 
 ## Connection limits
 
