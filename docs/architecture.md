@@ -1,0 +1,47 @@
+# Architecture
+
+How RemoteSoft is built, and why. The [README](../README.md) covers setup, releases and connection limits.
+
+## Parts
+
+| Part | Role |
+| --- | --- |
+| `src/RemoteSoft.App` | WPF user interface, screen sharing and input handling (Windows only) |
+| `src/RemoteSoft.Core` | Rules and service calls that can be tested without a user interface |
+| `tests/RemoteSoft.Core.Tests` | Unit tests |
+| `supabase/migrations` | Database schema and reviewed changes |
+| `supabase/tests` | Database checks for a throwaway local PostgreSQL |
+
+Supabase handles sign-in, device records, connection requests and the exchange of connection details. Screen images and input never pass through the database.
+
+## Streaming and control
+
+The app uses WebRTC through Microsoft Edge WebView2.
+
+- WebView2 contains Edge's own WebRTC: encryption (DTLS-SRTP), congestion control, screen capture and video codecs.
+- Its runtime is part of Windows 11 and is installed on most Windows 10 PCs. The app shows a message when it is missing.
+- A C# WebRTC library would need separate native video codecs and more code of our own.
+
+STUN finds a direct route between the PCs. When a network blocks direct connections, a TURN server must relay the encrypted traffic. The app has no TURN server yet.
+
+Mouse and keyboard actions travel over the same encrypted connection. Keys are sent as physical keys, so the controlled PC uses its own keyboard layout. If the app cannot tell which screen is shared, the session stays view-only.
+
+## Connection flow
+
+1. A makes a new signing key for this request and sends the public half with it.
+2. B's app shows who is asking. Only pressing Accept creates an approval, kept in B's memory.
+3. B's app makes its own key and sends the public half with the answer.
+4. A sends one signed WebRTC offer.
+5. B's app checks the offer against its approval, starts sharing, and sends one signed answer.
+6. A's app checks the answer's signature before connecting.
+7. Either person can stop at any time. B always sees that the screen is shared.
+
+## Security rules
+
+- A device address is an identifier, not a secret.
+- An `accepted` status in the database allows nothing by itself. `ControlApproval` on the receiving PC must agree. It works once, for one request, for 60 seconds, and is lost when the app closes.
+- Input is played only on the PC that accepted, only during a connected session. Every message is checked and unknown ones are dropped. Ending the session releases all held keys and buttons.
+- The offer and answer contain the WebRTC certificate fingerprints. Signing them ties the encrypted connection to the two apps that made and accepted the request, so changed connection details are refused.
+- Limit of this design: each app learns the other's public key through Supabase. Someone who controls the Supabase project could swap the keys while a request is being made.
+- The app uses only the Supabase publishable key. Service-role keys never belong in the app or repository.
+- There is no unattended access.

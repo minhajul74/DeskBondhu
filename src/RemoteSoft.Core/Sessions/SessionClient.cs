@@ -1,0 +1,47 @@
+using System.Text.Json;
+
+namespace RemoteSoft.Core.Sessions;
+
+public sealed record SessionDetails(string Offer, string OfferSignature, string? Answer, string? AnswerSignature);
+
+/// <summary>Passes the signed connection details between the two PCs through the database.</summary>
+public sealed class SessionClient(SupabaseHttp http)
+{
+    public async Task SendOfferAsync(
+        string accessToken, Guid requestId, string offer, string signature, CancellationToken ct = default)
+    {
+        using var _ = await http.PostAsync("rest/v1/rpc/send_session_offer",
+            new { p_request_id = requestId, p_offer = offer, p_signature = signature }, accessToken, ct);
+    }
+
+    public async Task SendAnswerAsync(
+        string accessToken, Guid requestId, Guid ownDeviceId, string answer, string signature, CancellationToken ct = default)
+    {
+        using var _ = await http.PostAsync("rest/v1/rpc/send_session_answer", new
+        {
+            p_request_id = requestId,
+            p_device_id = ownDeviceId,
+            p_answer = answer,
+            p_signature = signature,
+        }, accessToken, ct);
+    }
+
+    /// <summary>Returns null until the requesting PC has sent its offer.</summary>
+    public async Task<SessionDetails?> GetAsync(string accessToken, Guid requestId, CancellationToken ct = default)
+    {
+        using var json = await http.PostAsync(
+            "rest/v1/rpc/get_session_details", new { p_request_id = requestId }, accessToken, ct);
+        try
+        {
+            return json.RootElement.EnumerateArray().Select(row => new SessionDetails(
+                row.GetProperty("offer").GetString() ?? throw new FormatException("Missing offer."),
+                row.GetProperty("offer_signature").GetString() ?? throw new FormatException("Missing signature."),
+                row.GetProperty("answer").GetString(),
+                row.GetProperty("answer_signature").GetString())).SingleOrDefault();
+        }
+        catch (Exception ex) when (ex is KeyNotFoundException or InvalidOperationException or FormatException)
+        {
+            throw SupabaseHttp.UnexpectedReply(ex);
+        }
+    }
+}
