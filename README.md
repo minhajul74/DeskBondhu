@@ -2,13 +2,37 @@
 
 A small, free remote desktop app for Windows 10 and 11. See and control a friend's PC, only after they accept.
 
+**C#, .NET 10, WPF, WebRTC, Supabase (PostgreSQL, Auth, Realtime, Edge Functions)**
+
+<p>
+  <img src="docs/images/main-window.png" alt="The main window with this PC's 9-digit address and a box to connect to another PC" width="300">
+  <img src="docs/images/request.png" alt="The dialog that asks a person to accept or reject a control request" width="380">
+</p>
+
+While a PC is shared, this tab stays at the top of its screen, under a thin red line:
+
+<img src="docs/images/sharing-tab.png" alt="A small red tab with a Stop sharing button" width="160">
+
+## What it does
+
 - Every PC gets a permanent 9-digit address.
 - Each request must be accepted on the other PC. There is no unattended access.
-- A thin red line and a small red tab stay on screen while a PC is shared. **Stop sharing** on the tab ends the session at once.
+- **Stop sharing** on the red tab ends the session at once.
 - Screen, mouse and keyboard travel encrypted between the two PCs, not through the database.
 - Text copied on your PC can be pasted on the other PC. Files and pictures cannot.
 - No ads, waiting time, file transfer, chat or recording.
 
+## How it is built
+
+| Part | How it works |
+| --- | --- |
+| Desktop app | WPF on .NET 10, released as one exe that needs no installation |
+| Screen and input | WebRTC through Microsoft Edge WebView2, with a Cloudflare TURN relay for networks that block direct connections |
+| Accounts and requests | Supabase Auth, PostgreSQL functions with row level security and rate limits, and Realtime notifications |
+| Permission | Each accepted request gets its own signing keys. The PC being controlled checks the signature before it shares anything, so changing the database to "accepted" is not enough |
+| Tests | xUnit tests for the C# rules, and SQL tests for the database functions |
+
+[docs/architecture.md](docs/architecture.md) explains the design, the security rules and their limits.
 ## Using it
 
 1. Both people start RemoteSoft and sign in.
@@ -38,6 +62,7 @@ Early version. Screen sharing, mouse, keyboard and Stop were tested between two 
 
 **Not yet tested:**
 
+- pasting text between two separate PCs (each side was tested on one PC)
 - controlling an installer with **Allow installs on this PC**
 - Windows 10
 
@@ -121,7 +146,3 @@ Checked in December 2026. See [Supabase pricing](https://supabase.com/pricing) f
 - A free project is paused after about a week without use. Nobody can sign in until you resume it in the dashboard.
 - [200 live connections](https://supabase.com/docs/guides/realtime/limits) at once. Each open app uses one.
 - [Built-in email](https://supabase.com/docs/guides/auth/auth-smtp) sends 2 messages an hour, only to members of your Supabase team. If email confirmation is on, friends cannot use **Create account** until you set up custom SMTP. [Adding a friend](#adding-a-friend) works without it.
-
-## More
-
-[docs/architecture.md](docs/architecture.md) explains the design and the security rules.
