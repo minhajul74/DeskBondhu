@@ -62,6 +62,7 @@
                         </StackPanel>
                     </Border>
                 </Grid>
+
                 <StackPanel x:Name="AccountPanel" Visibility="Collapsed">
                     <Control Template="{StaticResource LogoWithName}" Focusable="False" Margin="0,0,0,18" />
                     <Border Style="{StaticResource Card}">

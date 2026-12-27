@@ -82,6 +82,7 @@ public partial class MainWindow : Window
         SwitchButton.Content = creating ? "Sign in" : "Create account";
         ConfirmInput.Clear();
     }
+
     private void Forgot_Click(object sender, RoutedEventArgs e)
     {
         StatusText.Text = "";

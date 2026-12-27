@@ -5,9 +5,14 @@ A small, free remote desktop app for Windows 10 and 11. See and control a friend
 **C#, .NET 10, WPF, WebRTC, Supabase (PostgreSQL, Auth, Realtime, Edge Functions)**
 
 <p>
-  <img src="docs/images/main-window.png" alt="The main window with this PC's 9-digit address and a box to connect to another PC" width="300">
-  <img src="docs/images/request.png" alt="The dialog that asks a person to accept or reject a control request" width="380">
+  <img src="docs/images/sign-in.png" alt="The sign-in page with email, password and a Create account link" width="270">
+  <img src="docs/images/create-account.png" alt="The Create Account page with email, password and confirm password" width="270">
+  <img src="docs/images/main-window.png" alt="The main window with this PC's 9-digit address and a box to connect to another PC" width="270">
 </p>
+
+The other person always decides:
+
+<img src="docs/images/request.png" alt="The dialog that asks a person to accept or reject a control request" width="380">
 
 While a PC is shared, this tab stays at the top of its screen, under a thin red line:
 
@@ -15,6 +20,7 @@ While a PC is shared, this tab stays at the top of its screen, under a thin red 
 
 ## What it does
 
+- Anyone can create an account in the app with an email address and a password.
 - Every PC gets a permanent 9-digit address.
 - Each request must be accepted on the other PC. There is no unattended access.
 - **Stop sharing** on the red tab ends the session at once.
@@ -33,6 +39,13 @@ While a PC is shared, this tab stays at the top of its screen, under a thin red 
 | Tests | xUnit tests for the C# rules, and SQL tests for the database functions |
 
 [docs/architecture.md](docs/architecture.md) explains the design, the security rules and their limits.
+
+## Creating an account
+
+Press **Create account** on the sign-in page, type an email address and a password of at least 8 characters, and type the password again. You are signed in at once. Each address can have one account. There is no password reset, so a forgotten password means a new account with another address.
+
+RemoteSoft does not check that an email address belongs to the person who typed it. Before accepting a request, make sure it really comes from the person you expect.
+
 ## Using it
 
 1. Both people start RemoteSoft and sign in.
@@ -62,15 +75,10 @@ Early version. Screen sharing, mouse, keyboard and Stop were tested between two 
 
 **Not yet tested:**
 
+- creating an account through a live Supabase project (tested with a stand-in server)
 - pasting text between two separate PCs (each side was tested on one PC)
 - controlling an installer with **Allow installs on this PC**
 - Windows 10
-
-## Creating an account
-
-Press **Create account** on the sign-in page, type an email address and a password of at least 8 characters, and type the password again. You are signed in at once. Each address can have one account. There is no password reset, so a forgotten password means a new account with another address.
-
-RemoteSoft does not check that an email address belongs to the person who typed it. Before accepting a request, make sure it really comes from the person you expect.
 
 ## Setup for developers
 
@@ -126,7 +134,7 @@ RemoteSoft first looks for a direct route between the PCs. Many networks block t
 
 To set up the relay:
 
-1. Create a TURN key on the [Cloudflare TURN page](https://dash.cloudflare.com/?to=/:account/realtime/turn). Cloudflare lists [1,000 GB a month free, then $0.05 per GB](https://developers.cloudflare.com/realtime/sfu/platform/pricing/), and may ask for a payment method.
+1. Create a TURN key on the [Cloudflare TURN page](https://dash.cloudflare.com/?to=/:account/realtime/turn). Cloudflare lists [1,000 GB a month free, then $0.05 per GB](https://developers.cloudflare.com/realtime/sfu/platform/pricing/), and may ask for a payment method. RemoteSoft sets no limit of its own, so watch the usage if you share the app widely.
 2. In the Supabase dashboard, save the key under **Edge Functions**, **Secrets**, as `CF_TURN_KEY_ID` and `CF_TURN_KEY_SECRET`. Never put them in the app or this repository.
 3. Under **Edge Functions**, deploy a function named `ice-servers` with the code in `supabase/functions/ice-servers/index.ts`. Keep **Verify JWT** on.
 

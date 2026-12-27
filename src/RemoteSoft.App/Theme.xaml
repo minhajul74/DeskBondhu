@@ -58,9 +58,11 @@
         <Setter Property="Margin" Value="46,0,0,0" />
         <Setter Property="IsHitTestVisible" Value="False" />
     </Style>
+
     <Style TargetType="Label">
         <Setter Property="Foreground" Value="{StaticResource TextBrush}" />
     </Style>
+
     <Style x:Key="Card" TargetType="Border">
         <Setter Property="Background" Value="{StaticResource CardBrush}" />
         <Setter Property="BorderBrush" Value="{StaticResource LineBrush}" />
