@@ -71,11 +71,10 @@ Windows' own permission (UAC) prompts still have to be answered by the person at
 
 ## Status
 
-Early version. Screen sharing, mouse, keyboard and Stop were tested between two app panels on one Windows 11 PC, with a stand-in for the Supabase server. Two separate PCs have also connected through a live Supabase project with the relay set up, with working mouse and keyboard.
+Early version. Screen sharing, mouse, keyboard and Stop were tested between two app panels on one Windows 11 PC, with a stand-in for the Supabase server. Two separate PCs have also connected through a live Supabase project with the relay set up, with working mouse and keyboard. Creating an account with a new Gmail address and signing in with it also works on a live project.
 
 **Not yet tested:**
 
-- creating an account through a live Supabase project (tested with a stand-in server)
 - pasting text between two separate PCs (each side was tested on one PC)
 - controlling an installer with **Allow installs on this PC**
 - Windows 10
