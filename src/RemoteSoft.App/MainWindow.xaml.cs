@@ -74,6 +74,7 @@ public partial class MainWindow : Window
         _creating = creating;
         CreateFields.Visibility = creating ? Visibility.Visible : Visibility.Collapsed;
         ForgotButton.Visibility = creating ? Visibility.Collapsed : Visibility.Visible;
+        ForgotText.Visibility = Visibility.Collapsed;
         TitleText.Text = creating ? "Create Account" : "Sign In";
         SubtitleText.Text = creating ? "All you need is an email and a password." : "Connect to a friend's PC, with their permission.";
         SubmitButton.Content = TitleText.Text;
@@ -81,11 +82,15 @@ public partial class MainWindow : Window
         SwitchButton.Content = creating ? "Sign in" : "Create account";
         ConfirmInput.Clear();
     }
-    private void Forgot_Click(object sender, RoutedEventArgs e) =>
-        StatusText.Text = "Please create a new account with another Gmail address.";
+    private void Forgot_Click(object sender, RoutedEventArgs e)
+    {
+        StatusText.Text = "";
+        ForgotText.Visibility = Visibility.Visible;
+    }
 
     private async void Submit_Click(object sender, RoutedEventArgs e)
     {
+        ForgotText.Visibility = Visibility.Collapsed;
         var email = EmailBox.Text.Trim();
         var password = PasswordInput.Password;
         if (email.Length == 0 || password.Length == 0)

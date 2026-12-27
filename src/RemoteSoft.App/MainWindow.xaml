@@ -50,6 +50,9 @@
                             </StackPanel>
                             <Button x:Name="ForgotButton" Content="Forgot password?" Style="{StaticResource Link}"
                                     HorizontalAlignment="Right" Margin="0,6,-4,0" Click="Forgot_Click" />
+                            <TextBlock x:Name="ForgotText" Visibility="Collapsed" Text="Please create a new account with another Gmail address."
+                                       Foreground="{StaticResource DangerBrush}" FontSize="18" FontWeight="Bold" TextWrapping="Wrap"
+                                       TextAlignment="Center" Margin="0,10,0,0" AutomationProperties.LiveSetting="Assertive" />
                             <Button x:Name="SubmitButton" Content="Sign In" IsDefault="True" FontSize="15" Margin="0,18,0,0" Padding="16,12"
                                     Style="{StaticResource Primary}" Click="Submit_Click" />
                             <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,12,0,0">
