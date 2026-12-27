@@ -36,7 +36,6 @@ Early version. Screen sharing, mouse, keyboard and Stop were tested between two 
 **Not yet tested:**
 
 - controlling an installer with **Allow installs on this PC**
-- sending PrtSc, the Windows key and Alt+Tab to the other PC, and the corrected scroll speed
 - Windows 10
 
 ## Adding a friend
