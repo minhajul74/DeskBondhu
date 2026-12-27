@@ -66,15 +66,11 @@ Early version. Screen sharing, mouse, keyboard and Stop were tested between two 
 - controlling an installer with **Allow installs on this PC**
 - Windows 10
 
-## Adding a friend
+## Creating an account
 
-The person who runs the Supabase project creates the account:
+Type an email address and a password of at least 8 characters, then press **Create account**. You are signed in at once. Each address can have one account. There is no password reset, so a forgotten password means a new account with another address.
 
-1. In the Supabase dashboard, open **Authentication**, then **Users**, and choose **Add user**.
-2. Enter the friend's email and a password, and keep **Auto Confirm** on.
-3. Send the friend the release zip, and give them the password privately.
-
-**Create account** in the app works only for people who can receive the confirmation email. See [Free hosting limits](#free-hosting-limits).
+RemoteSoft does not check that an email address belongs to the person who typed it. Before accepting a request, make sure it really comes from the person you expect.
 
 ## Setup for developers
 
@@ -82,7 +78,8 @@ You need Windows, the [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet
 
 1. In the Supabase SQL Editor, run each file in `supabase/migrations` once, in order of file name.
 2. Copy `src/RemoteSoft.App/appsettings.example.json` to `appsettings.Local.json` in the same folder. Fill in the Project URL and the **publishable** key. Git ignores this file. Never use a secret or service-role key; the app refuses them.
-3. Run:
+3. In the Supabase dashboard, open **Authentication**, then **Sign In / Providers**, then **Email**, and turn **Confirm email** off.
+4. Run:
 
 ```powershell
 dotnet test
@@ -145,4 +142,4 @@ Checked in December 2026. See [Supabase pricing](https://supabase.com/pricing) f
 
 - A free project is paused after about a week without use. Nobody can sign in until you resume it in the dashboard.
 - [200 live connections](https://supabase.com/docs/guides/realtime/limits) at once. Each open app uses one.
-- [Built-in email](https://supabase.com/docs/guides/auth/auth-smtp) sends 2 messages an hour, only to members of your Supabase team. If email confirmation is on, friends cannot use **Create account** until you set up custom SMTP. [Adding a friend](#adding-a-friend) works without it.
+- [Built-in email](https://supabase.com/docs/guides/auth/auth-smtp) only reaches members of your Supabase team, which is why **Confirm email** is turned off in the setup.

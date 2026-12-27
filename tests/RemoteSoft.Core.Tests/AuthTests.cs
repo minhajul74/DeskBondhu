@@ -66,6 +66,26 @@ public class AuthTests
     }
 
     [Fact]
+    public async Task SignUp_signs_in_at_once()
+    {
+        _server.Reply(HttpStatusCode.OK, SessionJson);
+
+        Assert.True(await _sessions.SignUpAsync("a@example.com", "test-password"));
+        Assert.Equal("refresh-2", _store.Session!.RefreshToken);
+    }
+
+    [Fact]
+    public async Task SignUp_refuses_an_email_that_is_already_used()
+    {
+        _server.Reply(HttpStatusCode.UnprocessableEntity, "{\"error_code\":\"user_already_exists\"}");
+
+        var error = await Assert.ThrowsAsync<ServiceException>(() => _sessions.SignUpAsync("a@example.com", "test-password"));
+
+        Assert.Contains("already exists", error.Message);
+        Assert.Null(_sessions.Current);
+    }
+
+    [Fact]
     public async Task Restore_refreshes_and_stores_the_new_refresh_token()
     {
         _store.Session = Saved;
