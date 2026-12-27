@@ -8,21 +8,18 @@ namespace RemoteSoft.Core;
 
 public enum ServiceError
 {
-    /// <summary>The server refused the request, for example because of a wrong password.</summary>
     Rejected,
 
-    /// <summary>The server could not be reached or is temporarily failing.</summary>
     Unavailable,
 }
 
-/// <summary>A failed request whose message is safe to show to the user.</summary>
+// A failed request whose message is safe to show to the user.
 public sealed class ServiceException(ServiceError error, string message, Exception? inner = null)
     : Exception(message, inner)
 {
     public ServiceError Error { get; } = error;
 }
 
-/// <summary>Sends JSON requests to Supabase and turns failures into readable errors.</summary>
 public sealed class SupabaseHttp(HttpClient http, SupabaseOptions options)
 {
     public async Task<JsonDocument> PostAsync(string path, object body, string? accessToken, CancellationToken ct)

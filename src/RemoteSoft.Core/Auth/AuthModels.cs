@@ -1,6 +1,6 @@
 namespace RemoteSoft.Core.Auth;
 
-/// <summary>A signed-in user's tokens. Treat both tokens as secrets and never log them.</summary>
+// A signed-in user's tokens. Treat both tokens as secrets and never log them.
 public sealed record AuthSession(
     string AccessToken,
     string RefreshToken,
@@ -12,7 +12,6 @@ public sealed record AuthSession(
     public override string ToString() => $"AuthSession for user {UserId}";
 }
 
-/// <summary>Keeps the session between app launches.</summary>
 public interface ISessionStore
 {
     AuthSession? Load();

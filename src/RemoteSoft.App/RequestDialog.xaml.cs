@@ -4,7 +4,7 @@ using RemoteSoft.Core;
 
 namespace RemoteSoft.App;
 
-/// <summary>Asks the person at this PC for permission. Closing it any way other than Accept is not consent.</summary>
+// Asks the person at this PC for permission. Closing it any way other than Accept is not consent.
 public partial class RequestDialog : Window
 {
     // Ignores a click or key press that was meant for another window when this one appeared.
@@ -17,7 +17,7 @@ public partial class RequestDialog : Window
 
     public Guid RequestId { get; }
 
-    /// <summary>True for Accept, false for Reject or closing the window, null when the request ended by itself.</summary>
+    // True for Accept, false for Reject or closing the window, null when the request ended by itself.
     public bool? Answer { get; private set; }
 
     public RequestDialog(IncomingRequest request)
@@ -41,7 +41,6 @@ public partial class RequestDialog : Window
         };
     }
 
-    /// <summary>Closes the dialog because the request was cancelled or expired.</summary>
     public void Dismiss()
     {
         _dismissed = true;

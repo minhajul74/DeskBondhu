@@ -4,11 +4,8 @@ using System.Windows.Interop;
 
 namespace RemoteSoft.App;
 
-/// <summary>
-/// Keeps the app running while a title-bar button of its own window is pressed. Windows normally stops the
-/// whole app there until the mouse button is released. During a session the release comes from the other PC
-/// through this app, so it would never arrive.
-/// </summary>
+// Windows blocks the UI thread while a title-bar button is held. In a session the release comes through
+// that same thread, so the app would freeze.
 public static class TitleBar
 {
     private const int ButtonDown = 0x00A1, ButtonUp = 0x00A2, ButtonDoubleClick = 0x00A3, SystemCommand = 0x0112;

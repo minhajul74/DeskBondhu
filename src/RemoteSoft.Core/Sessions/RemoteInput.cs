@@ -4,10 +4,10 @@ namespace RemoteSoft.Core.Sessions;
 
 public enum MouseButton { Left, Middle, Right }
 
-/// <summary>One mouse or keyboard action, or text to paste, from the other PC. Positions run from 0 to 1 across the shared screen.</summary>
+// One mouse or keyboard action, or text to paste, from the other PC. Positions run from 0 to 1 across the shared screen.
 public abstract record RemoteInput
 {
-    /// <summary>The longest text that can be pasted. One message must also fit the data channel.</summary>
+    // The longest text that can be pasted. One message must also fit the data channel.
     public const int MaxTextLength = 50_000;
 
     private const int MaxMessageLength = 200;
@@ -21,7 +21,7 @@ public abstract record RemoteInput
     public sealed record Key(ScanCode Code, bool Down) : RemoteInput;
     public sealed record Text(string Value) : RemoteInput;
 
-    /// <summary>Reads a message from session.js. Anything unexpected is refused, never guessed.</summary>
+    // Reads a message from session.js. Anything unexpected is refused, never guessed.
     public static RemoteInput? Parse(string message)
     {
         if (message.Length > (message.StartsWith("{\"t\":\"text\"", StringComparison.Ordinal) ? MaxTextMessageLength : MaxMessageLength))

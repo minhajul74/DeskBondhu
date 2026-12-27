@@ -4,7 +4,6 @@ namespace RemoteSoft.Core.Sessions;
 
 public sealed record SessionDetails(string Offer, string OfferSignature, string? Answer, string? AnswerSignature);
 
-/// <summary>Passes the signed connection details between the two PCs through the database.</summary>
 public sealed class SessionClient(SupabaseHttp http)
 {
     public async Task SendOfferAsync(
@@ -26,11 +25,7 @@ public sealed class SessionClient(SupabaseHttp http)
         }, accessToken, ct);
     }
 
-    /// <summary>Returns null until the requesting PC has sent its offer.</summary>
-    /// <summary>
-    /// Asks for relay servers with a short-lived password, as a JSON list for WebRTC. Returns null when no relay
-    /// is available, and then only a direct connection is possible.
-    /// </summary>
+    // Returns null when no relay is available.
     public async Task<string?> GetIceServersAsync(string accessToken, Guid requestId, CancellationToken ct = default)
     {
         using var limit = CancellationTokenSource.CreateLinkedTokenSource(ct);
@@ -54,6 +49,7 @@ public sealed class SessionClient(SupabaseHttp http)
         }
     }
 
+    // Returns null until the requesting PC has sent its offer.
     public async Task<SessionDetails?> GetAsync(string accessToken, Guid requestId, CancellationToken ct = default)
     {
         using var json = await http.PostAsync(

@@ -3,7 +3,7 @@ using System.Text.Json;
 
 namespace RemoteSoft.Core.Auth;
 
-/// <summary>Public connection settings. Only a publishable (or legacy anon) key is accepted.</summary>
+// Public connection settings. Only a publishable (or legacy anon) key is accepted.
 public sealed class SupabaseOptions
 {
     public Uri Url { get; }
@@ -31,7 +31,6 @@ public sealed class SupabaseOptions
         PublishableKey = key;
     }
 
-    /// <summary>Reads {"Supabase": {"Url": "...", "PublishableKey": "..."}}.</summary>
     public static SupabaseOptions Parse(string json)
     {
         try

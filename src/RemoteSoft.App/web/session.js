@@ -9,7 +9,6 @@ let sharedScreen = null;
 let channel = null;
 let relayExpected = false;
 
-// Adds relay servers. Call before creating an offer or an answer.
 function useServers(iceServers) {
   relayExpected = JSON.stringify(iceServers).includes('"turn');
   connection.setConfiguration({ iceServers, bundlePolicy: 'max-bundle' });
@@ -92,7 +91,6 @@ async function shareScreen(offerSdp) {
     throw new Error('Choose a whole screen, not a window.');
   }
   track.onended = () => report('closed');
-  // Text matters more than smooth motion on a desktop.
   track.contentHint = 'detail';
   const sender = connection.addTrack(track, sharedScreen);
   chrome.webview.postMessage({ type: 'screen', value: track.label });
@@ -182,7 +180,6 @@ function sendInput(video) {
   });
 }
 
-// Tells the viewer that Windows is showing a prompt that cannot be shared.
 function tell(notice) {
   if (channel?.readyState === 'open') channel.send(notice);
 }

@@ -6,7 +6,7 @@ using Microsoft.Web.WebView2.Wpf;
 
 namespace RemoteSoft.App;
 
-/// <summary>Runs web/session.js in WebView2, closed off from everything except that one page.</summary>
+// Runs web/session.js in WebView2, closed off from everything except that one page.
 public sealed class RtcView : ContentControl, IDisposable
 {
     private const string Host = "session.remotesoft.example";
@@ -24,24 +24,21 @@ public sealed class RtcView : ContentControl, IDisposable
     private bool _captureAllowed;
     private bool _disposed;
 
-    /// <summary>Reports WebRTC connection states: connecting, connected, disconnected, failed or closed.</summary>
     public event Action<string>? StateChanged;
 
-    /// <summary>The kinds of network route offered so far, for explaining a failed connection.</summary>
+    // The kinds of network route offered so far, for explaining a failed connection.
     public string Routes { get; private set; } = "";
 
-    /// <summary>Reports the label of the captured screen, on the sharing side.</summary>
     public event Action<string>? ScreenChosen;
 
-    /// <summary>Reports an unchecked input message from the other PC, on the sharing side.</summary>
     public event Action<string>? InputReceived;
 
-    /// <summary>Reports "blocked" or "unblocked" from the sharing PC, on the viewing side.</summary>
+    // Reports "blocked" or "unblocked" from the sharing PC, on the viewing side.
     public event Action<string>? NoticeReceived;
 
     public RtcView() => Content = _web;
 
-    /// <summary>Call once, after the control is part of an open window.</summary>
+    // Call once, after the control is part of an open window.
     public async Task StartAsync()
     {
         var environment = await CoreWebView2Environment.CreateAsync(null, _dataFolder,
@@ -101,19 +98,18 @@ public sealed class RtcView : ContentControl, IDisposable
         }
     }
 
-    /// <summary>Sends key presses to the page.</summary>
     public void FocusPage() => _web.Focus();
 
-    /// <summary>Adds relay servers. Call before creating an offer or sharing the screen.</summary>
+    // Adds relay servers. Call before creating an offer or sharing the screen.
     public Task UseServersAsync(string iceServers) => CallAsync($"useServers({iceServers})");
 
     public Task<string> CreateOfferAsync() => CallAsync("createOffer()");
 
-    /// <summary>Passes a key that the page cannot see to the other PC.</summary>
+    // Passes a key that the page cannot see to the other PC.
     public void SendKey(string code, bool down) =>
         _web.CoreWebView2?.PostWebMessageAsJson(JsonSerializer.Serialize(new { code, down }));
 
-    /// <summary>Puts text on the other PC's clipboard. Keys sent afterwards arrive after it.</summary>
+    // Puts text on the other PC's clipboard. Keys sent afterwards arrive after it.
     public void SendText(string text) =>
         _web.CoreWebView2?.PostWebMessageAsJson(JsonSerializer.Serialize(new { text }));
 
@@ -121,14 +117,14 @@ public sealed class RtcView : ContentControl, IDisposable
 
     public Task AcceptAnswerAsync(string answer) => CallAsync($"acceptAnswer({JsonSerializer.Serialize(answer)})");
 
-    /// <summary>Starts capturing the screen. Call only after the approval for this offer was used.</summary>
+    // Starts capturing the screen. Call only after the approval for this offer was used.
     public Task<string> ShareScreenAsync(string offer)
     {
         _captureAllowed = true;
         return CallAsync($"shareScreen({JsonSerializer.Serialize(offer)})");
     }
 
-    /// <summary>Ends the capture and tells the other PC. Never takes longer than half a second.</summary>
+    // Ends the capture and tells the other PC. Never takes longer than half a second.
     public async Task StopAsync()
     {
         StateChanged = null;
@@ -150,7 +146,6 @@ public sealed class RtcView : ContentControl, IDisposable
         }
     }
 
-    /// <summary>Closes the browser process, which also ends any capture.</summary>
     public void Dispose()
     {
         if (_disposed)
@@ -164,7 +159,6 @@ public sealed class RtcView : ContentControl, IDisposable
         _web.Dispose();
     }
 
-    /// <summary>Removes folders left behind by a crash. Folders still in use stay.</summary>
     public static void DeleteOldFolders()
     {
         foreach (var folder in AppFolder.SessionFolders())

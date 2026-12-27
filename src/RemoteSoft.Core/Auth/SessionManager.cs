@@ -1,6 +1,5 @@
 namespace RemoteSoft.Core.Auth;
 
-/// <summary>Owns the current session: signing in, restoring, refreshing and signing out.</summary>
 public sealed class SessionManager(AuthClient client, ISessionStore store, TimeProvider? clock = null)
 {
     private static readonly TimeSpan RefreshMargin = TimeSpan.FromMinutes(1);
@@ -9,17 +8,15 @@ public sealed class SessionManager(AuthClient client, ISessionStore store, TimeP
 
     public AuthSession? Current { get; private set; }
 
-    /// <summary>
-    /// Restores the saved session, checking it with the server. Returns null when there is none or
-    /// the server refused it. When the server is unreachable it throws and keeps the saved session.
-    /// </summary>
+    // Restores the saved session, checking it with the server. Returns null when there is none or
+    // the server refused it. When the server is unreachable it throws and keeps the saved session.
     public Task<AuthSession?> RestoreAsync(CancellationToken ct = default) => LockedAsync(async () =>
     {
         var saved = store.Load();
         return saved is null ? null : await RefreshOrClearAsync(saved, ct);
     }, ct);
 
-    /// <summary>Returns true when signed in, or false when the email address must be confirmed first.</summary>
+    // Returns true when signed in, or false when the email address must be confirmed first.
     public Task<bool> SignUpAsync(string email, string password, CancellationToken ct = default) => LockedAsync(async () =>
     {
         var session = await client.SignUpAsync(email, password, ct);
@@ -35,7 +32,7 @@ public sealed class SessionManager(AuthClient client, ISessionStore store, TimeP
     public Task<AuthSession> SignInAsync(string email, string password, CancellationToken ct = default) =>
         LockedAsync(async () => Keep(await client.SignInAsync(email, password, ct)), ct);
 
-    /// <summary>Returns a session that is still valid, refreshing it when needed, or null when signed out.</summary>
+    // Returns a session that is still valid, refreshing it when needed, or null when signed out.
     public Task<AuthSession?> GetValidSessionAsync(CancellationToken ct = default) => LockedAsync(async () =>
     {
         if (Current is null || Current.ExpiresAt - RefreshMargin > _clock.GetUtcNow())
@@ -46,7 +43,6 @@ public sealed class SessionManager(AuthClient client, ISessionStore store, TimeP
         return await RefreshOrClearAsync(Current, ct);
     }, ct);
 
-    /// <summary>Always signs out on this PC, even when the server cannot be reached.</summary>
     public Task SignOutAsync(CancellationToken ct = default) => LockedAsync(async () =>
     {
         var session = Current;

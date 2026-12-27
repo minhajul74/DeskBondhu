@@ -5,11 +5,7 @@ using RemoteSoft.Core.Sessions;
 
 namespace RemoteSoft.App;
 
-/// <summary>
-/// Sends every key to the other PC while the viewing window is in front, including keys that Windows would
-/// otherwise use on this PC, such as PrtSc, the Windows key and Alt+Tab. Any other window gets its keys as
-/// usual, and nothing is stored. Windows does not let apps catch Ctrl+Alt+Del or Windows+L.
-/// </summary>
+// Keyboard hook for keys a page never sees (PrtSc, Win, Alt+Tab). Active only while the viewer is in front.
 public sealed class KeyboardCapture : IDisposable
 {
     private const int KeyboardHook = 13, KeyDown = 0x0100, SystemKeyDown = 0x0104;
@@ -50,7 +46,7 @@ public sealed class KeyboardCapture : IDisposable
         return CallNextHookEx(0, code, message, ref key);
     }
 
-    /// <summary>Returns true when the key was for the other PC and Windows must not use it here.</summary>
+    // Returns true when the key was for the other PC and Windows must not use it here.
     private bool Handle(HookKey key, bool down)
     {
         if (new ScanCode((ushort)key.ScanCode, (key.Flags & 1) != 0).ToBrowserCode() is not { } name)

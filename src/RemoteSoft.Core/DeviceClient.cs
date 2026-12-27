@@ -2,13 +2,11 @@ using System.Text.Json;
 
 namespace RemoteSoft.Core;
 
-/// <summary>This PC as registered with the service.</summary>
 public sealed record RegisteredDevice(Guid Id, DeviceAddress Address);
 
-/// <summary>Calls the device functions in the database.</summary>
 public sealed class DeviceClient(SupabaseHttp http)
 {
-    /// <summary>Registers this PC, or returns its existing address when it is already known.</summary>
+    // Registers this PC, or returns its existing address when it is already known.
     public async Task<RegisteredDevice> RegisterAsync(
         string accessToken, string deviceName, Guid installationId, CancellationToken ct = default)
     {

@@ -83,7 +83,6 @@ public partial class App : Application
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
-            // The message below still shows the error.
         }
 
         if (Dispatcher.CheckAccess())

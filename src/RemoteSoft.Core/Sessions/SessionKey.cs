@@ -3,10 +3,8 @@ using System.Text;
 
 namespace RemoteSoft.Core.Sessions;
 
-/// <summary>
-/// A signing key made for one request. The private half exists only in this app's memory, so a
-/// signature proves that a message comes from the same running app that made or accepted the request.
-/// </summary>
+// A signing key made for one request. The private half exists only in this app's memory, so a
+// signature proves that a message comes from the same running app that made or accepted the request.
 public sealed class SessionKey : IDisposable
 {
     private readonly ECDsa _key = ECDsa.Create(ECCurve.NamedCurves.nistP256);
@@ -15,7 +13,7 @@ public sealed class SessionKey : IDisposable
 
     public string SignOffer(Guid requestId, string offer) => Sign(OfferText(requestId, offer));
 
-    /// <summary>The answer's signature also covers the offer, so it cannot be reused for another one.</summary>
+    // The answer's signature also covers the offer, so it cannot be reused for another one.
     public string SignAnswer(Guid requestId, string offer, string answer) => Sign(AnswerText(requestId, offer, answer));
 
     public static bool VerifyOffer(string publicKey, Guid requestId, string offer, string signature) =>

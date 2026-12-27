@@ -5,7 +5,7 @@ using System.Windows.Media;
 
 namespace RemoteSoft.App;
 
-/// <summary>A thin red line across the top of the shared screen. Clicks go through it.</summary>
+// A thin red line across the top of the shared screen. Clicks go through it.
 public sealed class SharingLine : Window
 {
     private const int ExtendedStyle = -20;

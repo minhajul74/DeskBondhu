@@ -4,17 +4,13 @@ using System.Runtime.InteropServices;
 
 namespace RemoteSoft.App;
 
-/// <summary>
-/// Windows lets only administrator programs send input to installers and other administrator windows. The
-/// person at this PC can restart RemoteSoft that way, and Windows asks them first.
-/// </summary>
+// Installers only accept input from programs that run as administrator.
 public static class Administrator
 {
     public const string RestartArgument = "--restart";
 
     public static bool IsActive => Environment.IsPrivilegedProcess;
 
-    /// <summary>Starts a second copy as administrator. Returns false when the person said no.</summary>
     public static bool TryStart()
     {
         try
@@ -32,10 +28,7 @@ public static class Administrator
         }
     }
 
-    /// <summary>
-    /// True while Windows shows a permission prompt or the lock screen. These are on a separate, protected
-    /// desktop that RemoteSoft can neither show nor control.
-    /// </summary>
+    // UAC prompts and the lock screen are on a separate desktop that can't be captured.
     public static bool IsPromptOpen()
     {
         var desktop = OpenInputDesktop(0, false, 1);

@@ -3,16 +3,13 @@ using System.Windows;
 
 namespace RemoteSoft.App;
 
-/// <summary>
-/// Finds the moment when text copied on this PC has to go to the other PC: when the person presses a paste
-/// key in the session. Only text, only in that direction, and nothing is sent just because it was copied.
-/// </summary>
+// Sends copied text to the other PC, but only when a paste key is pressed.
 public sealed class CopiedText
 {
     private readonly HashSet<string> _held = [];
     private uint _handledVersion;
 
-    /// <summary>Call for every key sent to the other PC. Returns text that must arrive before this key.</summary>
+    // Call for every key sent to the other PC. Returns text that must arrive before this key.
     public string? TakeForPaste(string code, bool down)
     {
         if (!down)

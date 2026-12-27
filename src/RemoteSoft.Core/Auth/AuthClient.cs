@@ -2,12 +2,10 @@ using System.Text.Json;
 
 namespace RemoteSoft.Core.Auth;
 
-/// <summary>Calls the Supabase Auth REST API.</summary>
 public sealed class AuthClient(SupabaseHttp http, TimeProvider? clock = null)
 {
     private readonly TimeProvider _clock = clock ?? TimeProvider.System;
 
-    /// <summary>Registers a user. Returns null when the email address must be confirmed first.</summary>
     public async Task<AuthSession?> SignUpAsync(string email, string password, CancellationToken ct = default)
     {
         using var json = await http.PostAsync("auth/v1/signup", new { email, password }, null, ct);
@@ -28,7 +26,7 @@ public sealed class AuthClient(SupabaseHttp http, TimeProvider? clock = null)
         return ReadSession(json.RootElement);
     }
 
-    /// <summary>Ends this device's session on the server. Other devices stay signed in.</summary>
+    // Ends this device's session on the server. Other devices stay signed in.
     public async Task SignOutAsync(string accessToken, CancellationToken ct = default)
     {
         using var _ = await http.PostAsync("auth/v1/logout?scope=local", new { }, accessToken, ct);

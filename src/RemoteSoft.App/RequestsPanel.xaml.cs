@@ -6,7 +6,6 @@ using RemoteSoft.Core.Sessions;
 
 namespace RemoteSoft.App;
 
-/// <summary>Sends requests from this PC and asks for permission when one arrives.</summary>
 public partial class RequestsPanel : UserControl
 {
     // Realtime normally reports changes at once. This timer covers a lost connection.
@@ -104,7 +103,6 @@ public partial class RequestsPanel : UserControl
         Refresh();
     }
 
-    /// <summary>Reads the current requests. Calls that arrive while one is running cause one more pass.</summary>
     private async void Refresh()
     {
         if (_refreshing)

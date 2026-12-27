@@ -167,7 +167,6 @@ public partial class MainWindow : Window
         return false;
     }
 
-    /// <summary>Runs one operation with the buttons disabled, then shows its message and the current state.</summary>
     private async Task RunAsync(string progress, Func<SessionManager, Task<string>> action)
     {
         if (_sessions is null)

@@ -5,7 +5,7 @@ namespace RemoteSoft.Core.Tests;
 
 internal sealed record Sent(string Url, string ApiKey, string? Authorization, string Body);
 
-/// <summary>Stands in for Supabase and records what the app sent.</summary>
+// Stands in for Supabase and records what the app sent.
 internal sealed class FakeServer : HttpMessageHandler
 {
     private Func<HttpResponseMessage> _respond = () => throw new HttpRequestException("offline");

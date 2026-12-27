@@ -1,6 +1,6 @@
 namespace RemoteSoft.Core;
 
-/// <summary>A random id, created once per Windows user, that lets the service recognise this PC again.</summary>
+// A random id, created once per Windows user, that lets the service recognise this PC again.
 public static class InstallationId
 {
     public static Guid LoadOrCreate(string path)

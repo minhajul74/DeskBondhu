@@ -10,7 +10,6 @@ using RemoteSoft.Core.Sessions;
 
 namespace RemoteSoft.App;
 
-/// <summary>What both sides of a session need. The window owns the key and disposes it.</summary>
 public sealed record SessionContext(
     SessionClient Client,
     Func<CancellationToken, Task<string?>> GetAccessToken,
@@ -20,10 +19,7 @@ public sealed record SessionContext(
     string OtherKey,
     string OtherName);
 
-/// <summary>
-/// One session. The PC being controlled shows it as an always-visible "sharing" bar; the other PC shows
-/// the shared screen in it. Closing the window, by any route, ends the session.
-/// </summary>
+// Shows the remote screen on one PC and the red sharing tab on the other.
 public partial class SessionWindow : Window
 {
     private static readonly TimeSpan SetupTimeout = TimeSpan.FromSeconds(60);
@@ -41,10 +37,9 @@ public partial class SessionWindow : Window
     private bool _ending;
     private bool _readyToClose;
 
-    /// <summary>Why the session ended, for the main window.</summary>
     public string Result { get; private set; } = "The session ended.";
 
-    /// <param name="approval">Set on the PC that shares its screen, null on the PC that views it.</param>
+    // approval: Set on the PC that shares its screen, null on the PC that views it.
     public SessionWindow(SessionContext context, ControlApproval? approval)
     {
         InitializeComponent();
@@ -83,10 +78,7 @@ public partial class SessionWindow : Window
         };
     }
 
-    /// <summary>
-    /// A small red tab at the top of the screen, under a thin red line. It can be moved but not hidden, so the
-    /// person at this PC always knows that the screen is shared.
-    /// </summary>
+    // Can be moved but not hidden.
     private void ShowAsSharingTab()
     {
         WindowStyle = WindowStyle.None;
@@ -242,7 +234,6 @@ public partial class SessionWindow : Window
         }
         catch (OperationCanceledException) when (_ending)
         {
-            // Stopped while connecting.
         }
         catch (OperationCanceledException)
         {
@@ -332,7 +323,6 @@ public partial class SessionWindow : Window
             ? $"The PCs could not connect, even through the relay. ({Rtc.Routes})"
             : $"These two networks do not allow a direct connection, and no relay was available. ({Rtc.Routes})";
 
-    // One line for each session, without names or network addresses.
     private void WriteLog()
     {
         try

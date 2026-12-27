@@ -1,9 +1,6 @@
 namespace RemoteSoft.Core.Sessions;
 
-/// <summary>
-/// A physical key, as Windows numbers it. Sending the physical key lets the controlled PC apply its own
-/// keyboard layout.
-/// </summary>
+// Physical keys, so the controlled PC uses its own keyboard layout.
 public readonly record struct ScanCode(ushort Value, bool Extended)
 {
     // Browser names (KeyboardEvent.code) in the order of consecutive scan codes.
@@ -38,7 +35,6 @@ public readonly record struct ScanCode(ushort Value, bool Extended)
 
     private static readonly Dictionary<ScanCode, string> Names = Codes.ToDictionary(pair => pair.Value, pair => pair.Key);
 
-    /// <summary>The browser name of this key, or null when it is not a normal key.</summary>
     public string? ToBrowserCode() =>
         // Windows sometimes marks the right Shift key as extended although it is not.
         Names.GetValueOrDefault(this) ?? (Value == 0x36 ? "ShiftRight" : null);

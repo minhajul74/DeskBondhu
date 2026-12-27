@@ -3,13 +3,9 @@ using RemoteSoft.Core.Sessions;
 
 namespace RemoteSoft.App;
 
-/// <summary>
-/// Performs the other person's mouse and keyboard actions on this PC. Exists only during a session, and
-/// releases every held key and button when the session ends.
-/// </summary>
+// Plays the other person's mouse and keyboard input. Dispose releases anything still held.
 public sealed class InputPlayer(ScreenArea screen) : IDisposable
 {
-    /// <summary>Marks input played by RemoteSoft, so that it is never captured and sent back.</summary>
     public const nint Mark = 0x52534F46;
 
     private readonly HashSet<ScanCode> _keys = [];

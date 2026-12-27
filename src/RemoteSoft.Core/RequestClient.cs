@@ -4,21 +4,17 @@ namespace RemoteSoft.Core;
 
 public enum RequestStatus { Pending, Accepted, Rejected, Cancelled, Expired }
 
-/// <summary>A request this PC sent.</summary>
 public sealed record SentRequest(Guid Id, TimeSpan TimeLeft);
 
-/// <summary>The other PC's key is known once it accepts.</summary>
+// The other PC's key is known once it accepts.
 public sealed record SentRequestState(RequestStatus Status, string? ReceiverKey);
 
-/// <summary>A request another user sent to this PC.</summary>
 public sealed record IncomingRequest(
     Guid Id, string SenderEmail, DeviceAddress SenderAddress, string SenderDeviceName, TimeSpan TimeLeft,
     string SenderKey);
 
-/// <summary>Calls the connection request functions in the database.</summary>
 public sealed class RequestClient(SupabaseHttp http)
 {
-    /// <summary>Asks another PC for control. Returns null when no PC has this address.</summary>
     public async Task<SentRequest?> SendAsync(
         string accessToken, Guid ownDeviceId, DeviceAddress target, string ownKey, CancellationToken ct = default)
     {
@@ -61,7 +57,7 @@ public sealed class RequestClient(SupabaseHttp http)
                 row.GetProperty("sender_key").GetString() ?? throw new FormatException("Missing key."));
         }, ct);
 
-    /// <param name="ownKey">This PC's key for the session to accept, or null to reject.</param>
+    // ownKey: This PC's key for the session to accept, or null to reject.
     public async Task RespondAsync(
         string accessToken, Guid requestId, Guid ownDeviceId, string? ownKey, CancellationToken ct = default)
     {

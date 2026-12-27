@@ -2,13 +2,10 @@ using System.Runtime.InteropServices;
 
 namespace RemoteSoft.App;
 
-/// <summary>The position of one screen, in pixels.</summary>
 public readonly record struct ScreenArea(int Left, int Top, int Width, int Height)
 {
-    /// <summary>
-    /// Finds the screen that is being captured. WebRTC labels it "screen:N:0", where N is the Windows
-    /// display number. Returns null when unsure, and then the session stays view-only.
-    /// </summary>
+    // Finds the screen that is being captured. WebRTC labels it "screen:N:0", where N is the Windows
+    // display number. Returns null when unsure, and then the session stays view-only.
     public static ScreenArea? FromCaptureLabel(string label)
     {
         var screens = ConnectedScreens();
@@ -22,7 +19,7 @@ public readonly record struct ScreenArea(int Left, int Top, int Width, int Heigh
             && screens.TryGetValue(number, out var found) ? found : null;
     }
 
-    /// <summary>The name Edge gives the main screen when it lists what can be captured.</summary>
+    // The name Edge gives the main screen when it lists what can be captured.
     public static string MainScreenCaptureName()
     {
         // Windows always places the main screen at 0, 0. Edge numbers the screens in the same order as Windows.

@@ -5,7 +5,7 @@ using RemoteSoft.Core.Auth;
 
 namespace RemoteSoft.App;
 
-/// <summary>Saves the session encrypted with Windows DPAPI, readable only by the same Windows user.</summary>
+// Saves the session encrypted with Windows DPAPI, readable only by the same Windows user.
 public sealed class EncryptedSessionStore(string path) : ISessionStore
 {
     public AuthSession? Load()
@@ -44,7 +44,6 @@ public sealed class EncryptedSessionStore(string path) : ISessionStore
         }
         catch (DirectoryNotFoundException)
         {
-            // Nothing was saved.
         }
     }
 }

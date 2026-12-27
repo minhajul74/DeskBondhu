@@ -4,10 +4,8 @@ using RemoteSoft.Core.Auth;
 
 namespace RemoteSoft.Core;
 
-/// <summary>
-/// Listens for changes to this PC's connection requests over Supabase Realtime.
-/// A notification only means "look again": the app always reads the actual request from the database.
-/// </summary>
+// Listens for changes to this PC's connection requests over Supabase Realtime.
+// A notification only means "look again": the app always reads the actual request from the database.
 public sealed class RealtimeClient(Uri socketUri, Func<CancellationToken, Task<string?>> getAccessToken)
 {
     private const string Topic = "realtime:connection-requests";
@@ -23,7 +21,6 @@ public sealed class RealtimeClient(Uri socketUri, Func<CancellationToken, Task<s
         Query = "vsn=1.0.0&apikey=" + Uri.EscapeDataString(options.PublishableKey),
     }.Uri;
 
-    /// <summary>Stays connected until cancelled, reconnecting with growing delays.</summary>
     public async Task RunAsync(Guid deviceId, Action changed, CancellationToken ct)
     {
         var delay = FirstRetryDelay;
