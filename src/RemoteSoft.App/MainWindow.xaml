@@ -13,18 +13,27 @@
 
             <Border x:Name="SignInPanel" Style="{StaticResource Card}">
                 <StackPanel>
-                    <Label Content="_Email" Target="{Binding ElementName=EmailBox}" Padding="0,0,0,4" />
+                    <Border Background="{StaticResource FieldBrush}" BorderBrush="{StaticResource LineBrush}" BorderThickness="1"
+                            CornerRadius="12" Padding="4">
+                        <UniformGrid Columns="2">
+                            <RadioButton x:Name="SignInTab" Content="Sign In" Style="{StaticResource Tab}" IsChecked="True" Click="Tab_Click" />
+                            <RadioButton x:Name="CreateTab" Content="Create Account" Style="{StaticResource Tab}" Click="Tab_Click" />
+                        </UniformGrid>
+                    </Border>
+                    <Label Content="_Email" Target="{Binding ElementName=EmailBox}" Padding="0,18,0,6" />
                     <TextBox x:Name="EmailBox" MaxLength="254" />
-                    <Label Content="_Password" Target="{Binding ElementName=PasswordInput}" Padding="0,12,0,4" />
-                    <PasswordBox x:Name="PasswordInput" MaxLength="72" />
-                    <Button x:Name="SignInButton" Content="Sign in" IsDefault="True" Margin="0,20,0,0"
-                            Style="{StaticResource Primary}" Click="SignIn_Click" />
-                    <Button x:Name="RegisterButton" Content="Create account" Margin="0,8,0,0" Click="Register_Click" />
-                    <TextBlock Text="New here? Type your email and a password of at least 8 characters, then press Create account. Remember the password, because it cannot be reset."
-                               Foreground="{StaticResource MutedBrush}" FontSize="12" TextWrapping="Wrap" Margin="0,12,0,0" />
+                    <local:PasswordField x:Name="PasswordInput" Label="Password" />
+                    <StackPanel x:Name="CreateFields" Visibility="Collapsed">
+                        <TextBlock Text="At least 8 characters. Remember it, because it cannot be reset."
+                                   Foreground="{StaticResource MutedBrush}" FontSize="12" TextWrapping="Wrap" Margin="0,6,0,0" />
+                        <local:PasswordField x:Name="ConfirmInput" Label="Confirm password" />
+                    </StackPanel>
+                    <Button x:Name="ForgotButton" Content="Forgot your password?" Style="{StaticResource Link}"
+                            HorizontalAlignment="Right" Margin="0,6,0,0" Click="Forgot_Click" />
+                    <Button x:Name="SubmitButton" Content="Sign In" IsDefault="True" Margin="0,16,0,0" Padding="16,12"
+                            Style="{StaticResource Primary}" Click="Submit_Click" />
                 </StackPanel>
             </Border>
-
             <StackPanel x:Name="AccountPanel" Visibility="Collapsed">
                 <Border Style="{StaticResource Card}">
                     <StackPanel>
@@ -40,7 +49,7 @@
                         <Button x:Name="InstallsButton" Content="Allow installs on this PC" Margin="0,12,0,0" Click="Installs_Click"
                                 ToolTip="Restarts RemoteSoft as administrator, so a friend you accept can also control installers." />
                         <TextBlock x:Name="InstallsText" Visibility="Collapsed" TextWrapping="Wrap" FontSize="12" Margin="0,12,0,0"
-                                   Foreground="{StaticResource DangerBrush}"
+                                   Foreground="{StaticResource WarningBrush}"
                                    Text="Installs are allowed until you close RemoteSoft." />
                         <Button x:Name="RetryButton" Content="Try again" Margin="0,12,0,0" Visibility="Collapsed" Click="Retry_Click" />
                     </StackPanel>

@@ -21,6 +21,7 @@ public partial class MainWindow : Window
     {
         InitializeComponent();
         TitleBar.KeepResponsive(this);
+        TitleBar.UseDarkColors(this);
         RtcView.DeleteOldFolders();
         if (Administrator.IsActive)
         {
@@ -62,30 +63,57 @@ public partial class MainWindow : Window
         });
     }
 
-    private async void SignIn_Click(object sender, RoutedEventArgs e)
+    private void Tab_Click(object sender, RoutedEventArgs e)
     {
-        if (!TryReadCredentials(out var email, out var password))
-        {
-            return;
-        }
-
-        await RunAsync("Signing in…", async sessions =>
-        {
-            await sessions.SignInAsync(email, password);
-            return await RegisterThisPcAsync(sessions);
-        });
+        StatusText.Text = "";
+        ShowTab();
     }
 
-    private async void Register_Click(object sender, RoutedEventArgs e)
+    private void ShowTab()
     {
-        if (!TryReadCredentials(out var email, out var password))
-        {
-            return;
-        }
+        var creating = CreateTab.IsChecked == true;
+        CreateFields.Visibility = creating ? Visibility.Visible : Visibility.Collapsed;
+        ForgotButton.Visibility = creating ? Visibility.Collapsed : Visibility.Visible;
+        SubmitButton.Content = creating ? "Create Account" : "Sign In";
+        ConfirmInput.Clear();
+    }
 
+    private void Forgot_Click(object sender, RoutedEventArgs e) =>
+        StatusText.Text = "Please create a new account with another Gmail address.";
+
+    private async void Submit_Click(object sender, RoutedEventArgs e)
+    {
+        var email = EmailBox.Text.Trim();
+        var password = PasswordInput.Password;
+        if (email.Length == 0 || password.Length == 0)
+        {
+            StatusText.Text = "Enter your email and password.";
+        }
+        else if (CreateTab.IsChecked == true)
+        {
+            await CreateAccountAsync(email, password);
+        }
+        else
+        {
+            await RunAsync("Signing in…", async sessions =>
+            {
+                await sessions.SignInAsync(email, password);
+                return await RegisterThisPcAsync(sessions);
+            });
+        }
+    }
+
+    private async Task CreateAccountAsync(string email, string password)
+    {
         if (password.Length < MinimumPasswordLength)
         {
             StatusText.Text = $"Use a password with at least {MinimumPasswordLength} characters.";
+            return;
+        }
+
+        if (password != ConfirmInput.Password)
+        {
+            StatusText.Text = "The two passwords are not the same.";
             return;
         }
 
@@ -94,7 +122,6 @@ public partial class MainWindow : Window
                 ? await RegisterThisPcAsync(sessions)
                 : "Check your email for a confirmation link, then sign in. If you already have an account, just sign in.");
     }
-
     private async void SignOut_Click(object sender, RoutedEventArgs e) =>
         await RunAsync("Signing out…", async sessions =>
         {
@@ -154,19 +181,6 @@ public partial class MainWindow : Window
         return "";
     }
 
-    private bool TryReadCredentials(out string email, out string password)
-    {
-        email = EmailBox.Text.Trim();
-        password = PasswordInput.Password;
-        if (email.Length > 0 && password.Length > 0)
-        {
-            return true;
-        }
-
-        StatusText.Text = "Enter your email and password.";
-        return false;
-    }
-
     private async Task RunAsync(string progress, Func<SessionManager, Task<string>> action)
     {
         if (_sessions is null)
@@ -208,6 +222,8 @@ public partial class MainWindow : Window
         if (session is not null)
         {
             PasswordInput.Clear();
+            SignInTab.IsChecked = true;
+            ShowTab();
         }
     }
 }

@@ -68,7 +68,7 @@ Early version. Screen sharing, mouse, keyboard and Stop were tested between two 
 
 ## Creating an account
 
-Type an email address and a password of at least 8 characters, then press **Create account**. You are signed in at once. Each address can have one account. There is no password reset, so a forgotten password means a new account with another address.
+Open the **Create Account** tab, type an email address and a password of at least 8 characters, and type the password again. You are signed in at once. Each address can have one account. There is no password reset, so a forgotten password means a new account with another address.
 
 RemoteSoft does not check that an email address belongs to the person who typed it. Before accepting a request, make sure it really comes from the person you expect.
 

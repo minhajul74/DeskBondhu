@@ -3,7 +3,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         Title="RemoteSoft: control request" Width="460" SizeToContent="Height" ResizeMode="NoResize"
         WindowStartupLocation="CenterScreen" Topmost="True" FontSize="14"
-        Icon="RemoteSoft.ico" Background="White" Foreground="{StaticResource TextBrush}">
+        Icon="RemoteSoft.ico" Background="{StaticResource CardBrush}" Foreground="{StaticResource TextBrush}">
     <StackPanel Margin="24">
         <TextBlock Text="Someone wants to control this PC" FontSize="20" FontWeight="SemiBold" TextWrapping="Wrap" />
         <TextBlock x:Name="SenderEmail" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,16,0,0" />
@@ -11,7 +11,7 @@
         <TextBlock TextWrapping="Wrap" Margin="0,16,0,0"
                    Text="Accept only if you know this person and expected the request. The email address is not checked, so ask them first if you are not sure. They would be able to see your screen and use your mouse and keyboard." />
         <TextBlock x:Name="InstallsText" Visibility="Collapsed" TextWrapping="Wrap" FontWeight="SemiBold" Margin="0,12,0,0"
-                   Foreground="{StaticResource DangerBrush}"
+                   Foreground="{StaticResource WarningBrush}"
                    Text="You allowed installs, so they could also install programs and change Windows settings." />
         <TextBlock x:Name="TimeLeftText" Margin="0,16,0,0" />
         <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,20,0,0">
