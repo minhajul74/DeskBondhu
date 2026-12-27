@@ -9,6 +9,9 @@ namespace RemoteSoft.App;
 /// </summary>
 public sealed class InputPlayer(ScreenArea screen) : IDisposable
 {
+    /// <summary>Marks input played by RemoteSoft, so that it is never captured and sent back.</summary>
+    public const nint Mark = 0x52534F46;
+
     private readonly HashSet<ScanCode> _keys = [];
     private readonly HashSet<MouseButton> _buttons = [];
     private bool _disposed;
@@ -107,7 +110,7 @@ public sealed class InputPlayer(ScreenArea screen) : IDisposable
     private static Input Mouse(int x, int y, int data, uint flags) => new()
     {
         Type = 0,
-        Data = new InputData { Mouse = new MouseInput { X = x, Y = y, MouseData = data, Flags = flags } },
+        Data = new InputData { Mouse = new MouseInput { X = x, Y = y, MouseData = data, Flags = flags, ExtraInfo = Mark } },
     };
 
     private static Input Keyboard(ScanCode code, bool down) => new()
@@ -119,6 +122,7 @@ public sealed class InputPlayer(ScreenArea screen) : IDisposable
             {
                 Scan = code.Value,
                 Flags = 0x0008u | (code.Extended ? 0x0001u : 0) | (down ? 0 : 0x0002u),
+                ExtraInfo = Mark,
             },
         },
     };

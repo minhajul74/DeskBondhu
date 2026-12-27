@@ -27,6 +27,33 @@ public sealed class SessionClient(SupabaseHttp http)
     }
 
     /// <summary>Returns null until the requesting PC has sent its offer.</summary>
+    /// <summary>
+    /// Asks for relay servers with a short-lived password, as a JSON list for WebRTC. Returns null when no relay
+    /// is available, and then only a direct connection is possible.
+    /// </summary>
+    public async Task<string?> GetIceServersAsync(string accessToken, Guid requestId, CancellationToken ct = default)
+    {
+        using var limit = CancellationTokenSource.CreateLinkedTokenSource(ct);
+        limit.CancelAfter(TimeSpan.FromSeconds(8));
+        try
+        {
+            using var json = await http.PostAsync(
+                "functions/v1/ice-servers", new { request_id = requestId }, accessToken, limit.Token);
+            return json.RootElement.ValueKind == JsonValueKind.Object
+                && json.RootElement.TryGetProperty("iceServers", out var servers)
+                && servers.ValueKind == JsonValueKind.Array && servers.GetArrayLength() > 0
+                    ? JsonSerializer.Serialize(servers) : null;
+        }
+        catch (ServiceException)
+        {
+            return null;
+        }
+        catch (OperationCanceledException) when (!ct.IsCancellationRequested)
+        {
+            return null;
+        }
+    }
+
     public async Task<SessionDetails?> GetAsync(string accessToken, Guid requestId, CancellationToken ct = default)
     {
         using var json = await http.PostAsync(

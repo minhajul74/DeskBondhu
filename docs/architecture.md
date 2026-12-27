@@ -22,7 +22,7 @@ The app uses WebRTC through Microsoft Edge WebView2.
 - Its runtime is part of Windows 11 and is installed on most Windows 10 PCs. The app shows a message when it is missing.
 - A C# WebRTC library would need separate native video codecs and more code of our own.
 
-STUN finds a direct route between the PCs. When a network blocks direct connections, a TURN server must relay the encrypted traffic. The app has no TURN server yet.
+STUN finds a direct route between the PCs. When a network blocks direct connections, a TURN server relays the encrypted traffic. The Edge Function `ice-servers` gives relay passwords to the two PCs of an accepted request; the long-term key stays in its secrets. Without a relay the app still tries a direct connection.
 
 Mouse and keyboard actions travel over the same encrypted connection. Keys are sent as physical keys, so the controlled PC uses its own keyboard layout. If the app cannot tell which screen is shared, the session stays view-only.
 
@@ -45,3 +45,5 @@ Mouse and keyboard actions travel over the same encrypted connection. Keys are s
 - Limit of this design: each app learns the other's public key through Supabase. Someone who controls the Supabase project could swap the keys while a request is being made.
 - The app uses only the Supabase publishable key. Service-role keys never belong in the app or repository.
 - There is no unattended access.
+- RemoteSoft runs without administrator rights unless the person at that PC restarts it with **Allow installs on this PC**. Windows asks them first, and the permission dialog shows a warning. UAC prompts stay on Windows' protected desktop, which RemoteSoft can neither show nor control.
+- The viewer catches keys only while its window is in front, only during a session, and stores nothing. Input played by RemoteSoft is marked, so it is never caught and sent back.

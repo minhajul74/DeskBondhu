@@ -1,3 +1,5 @@
+using System.Net;
+using RemoteSoft.Core.Auth;
 using RemoteSoft.Core.Sessions;
 
 namespace RemoteSoft.Core.Tests;
@@ -80,6 +82,39 @@ public sealed class SessionTests : IDisposable
         Assert.False(SessionKey.VerifyOffer(_sender.PublicKey, _request, "answer", signature));
         Assert.False(SessionKey.VerifyOffer("garbage", _request, Offer, signature));
     }
+
+    [Fact]
+    public async Task Relay_servers_are_requested_for_one_session_and_passed_on()
+    {
+        var server = new FakeServer();
+        server.Reply(HttpStatusCode.OK, """{"iceServers":[{"urls":["turn:relay.example:3478"],"username":"u","credential":"p"}]}""");
+
+        var servers = await Client(server).GetIceServersAsync("token", _request);
+
+        Assert.Equal("""[{"urls":["turn:relay.example:3478"],"username":"u","credential":"p"}]""", servers);
+        var sent = Assert.Single(server.Requests);
+        Assert.EndsWith("/functions/v1/ice-servers", sent.Url);
+        Assert.Equal("Bearer token", sent.Authorization);
+        Assert.Contains(_request.ToString(), sent.Body);
+    }
+
+    [Theory]
+    [InlineData(HttpStatusCode.NotFound, "{}")]
+    [InlineData(HttpStatusCode.ServiceUnavailable, "{}")]
+    [InlineData(HttpStatusCode.OK, "{}")]
+    [InlineData(HttpStatusCode.OK, "[]")]
+    [InlineData(HttpStatusCode.OK, """{"iceServers":[]}""")]
+    [InlineData(HttpStatusCode.OK, """{"iceServers":"alert(1)"}""")]
+    [InlineData(HttpStatusCode.OK, "not json")]
+    public async Task Without_a_relay_the_session_can_still_try_directly(HttpStatusCode status, string body)
+    {
+        var server = new FakeServer();
+        server.Reply(status, body);
+        Assert.Null(await Client(server).GetIceServersAsync("token", _request));
+    }
+
+    private static SessionClient Client(FakeServer server) => new(new SupabaseHttp(
+        new HttpClient(server), new SupabaseOptions("https://example.supabase.co", "sb_publishable_test")));
 
     public void Dispose()
     {

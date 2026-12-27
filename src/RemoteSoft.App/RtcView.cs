@@ -12,10 +12,10 @@ public sealed class RtcView : ContentControl, IDisposable
     private const string Host = "session.remotesoft.example";
     private const string Page = $"https://{Host}/session.html";
 
-    // Shares the only screen without asking again after Accept. With several screens Edge asks which one.
+    // Shares the main screen without asking again after Accept.
     // Real local addresses are needed to connect PCs on the same network; only the approved PC gets them.
-    private const string BrowserArguments =
-        "--auto-select-desktop-capture-source=\"Entire screen\" --disable-features=WebRtcHideLocalIpsWithMdns";
+    private static string BrowserArguments =>
+        $"--auto-select-desktop-capture-source=\"{ScreenArea.MainScreenCaptureName()}\" --disable-features=WebRtcHideLocalIpsWithMdns";
 
     private readonly WebView2 _web = new();
 
@@ -27,11 +27,17 @@ public sealed class RtcView : ContentControl, IDisposable
     /// <summary>Reports WebRTC connection states: connecting, connected, disconnected, failed or closed.</summary>
     public event Action<string>? StateChanged;
 
+    /// <summary>The kinds of network route offered so far, for explaining a failed connection.</summary>
+    public string Routes { get; private set; } = "";
+
     /// <summary>Reports the label of the captured screen, on the sharing side.</summary>
     public event Action<string>? ScreenChosen;
 
     /// <summary>Reports an unchecked input message from the other PC, on the sharing side.</summary>
     public event Action<string>? InputReceived;
+
+    /// <summary>Reports "blocked" or "unblocked" from the sharing PC, on the viewing side.</summary>
+    public event Action<string>? NoticeReceived;
 
     public RtcView() => Content = _web;
 
@@ -70,8 +76,14 @@ public sealed class RtcView : ContentControl, IDisposable
                 case "state":
                     StateChanged?.Invoke(value);
                     break;
+                case "routes":
+                    Routes = value;
+                    break;
                 case "screen":
                     ScreenChosen?.Invoke(value);
+                    break;
+                case "notice":
+                    NoticeReceived?.Invoke(value);
                     break;
                 case "input":
                     InputReceived?.Invoke(value);
@@ -92,7 +104,16 @@ public sealed class RtcView : ContentControl, IDisposable
     /// <summary>Sends key presses to the page.</summary>
     public void FocusPage() => _web.Focus();
 
+    /// <summary>Adds relay servers. Call before creating an offer or sharing the screen.</summary>
+    public Task UseServersAsync(string iceServers) => CallAsync($"useServers({iceServers})");
+
     public Task<string> CreateOfferAsync() => CallAsync("createOffer()");
+
+    /// <summary>Passes a key that the page cannot see to the other PC.</summary>
+    public void SendKey(string code, bool down) =>
+        _web.CoreWebView2?.PostWebMessageAsJson(JsonSerializer.Serialize(new { code, down }));
+
+    public Task TellAsync(string notice) => CallAsync($"tell({JsonSerializer.Serialize(notice)})");
 
     public Task AcceptAnswerAsync(string answer) => CallAsync($"acceptAnswer({JsonSerializer.Serialize(answer)})");
 

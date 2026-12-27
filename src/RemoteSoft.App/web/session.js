@@ -7,8 +7,25 @@ const connection = new RTCPeerConnection({
 });
 let sharedScreen = null;
 let channel = null;
+let relayExpected = false;
 
-const report = state => chrome.webview.postMessage({ type: 'state', value: state });
+// Adds relay servers. Call before creating an offer or an answer.
+function useServers(iceServers) {
+  relayExpected = JSON.stringify(iceServers).includes('"turn');
+  connection.setConfiguration({ iceServers, bundlePolicy: 'max-bundle' });
+}
+
+// The kinds of network route each PC offered, without any address: host, srflx (direct) or relay.
+function routes(description) {
+  const kinds = [...(description?.sdp ?? '').matchAll(/^a=candidate:.* typ (\w+)/gm)].map(match => match[1]);
+  return [...new Set(kinds)].sort().join('+') || 'none';
+}
+
+const report = state => {
+  const value = `this PC ${routes(connection.localDescription)}, other PC ${routes(connection.remoteDescription)}`;
+  chrome.webview.postMessage({ type: 'routes', value });
+  chrome.webview.postMessage({ type: 'state', value: state });
+};
 connection.onconnectionstatechange = () => report(connection.connectionState);
 
 function useChannel(newChannel) {
@@ -21,6 +38,8 @@ function useChannel(newChannel) {
     } else if (sharedScreen && typeof event.data === 'string') {
       // Only the sharing side listens to input. The app checks every message before using it.
       chrome.webview.postMessage({ type: 'input', value: event.data });
+    } else if (event.data === 'blocked' || event.data === 'unblocked') {
+      chrome.webview.postMessage({ type: 'notice', value: event.data });
     }
   };
 }
@@ -29,10 +48,16 @@ function useChannel(newChannel) {
 function routesReady() {
   return new Promise(resolve => {
     if (connection.iceGatheringState === 'complete') return resolve();
-    setTimeout(resolve, 3000);
     connection.addEventListener('icegatheringstatechange', () => {
       if (connection.iceGatheringState === 'complete') resolve();
     });
+    // A relay can take longer to answer, and without it the PCs may never connect.
+    const ready = () => !relayExpected || routes(connection.localDescription).includes('relay');
+    setTimeout(() => {
+      if (ready()) return resolve();
+      const check = setInterval(() => ready() && resolve(), 200);
+      setTimeout(() => { clearInterval(check); resolve(); }, 5000);
+    }, 3000);
   });
 }
 
@@ -67,9 +92,15 @@ async function shareScreen(offerSdp) {
     throw new Error('Choose a whole screen, not a window.');
   }
   track.onended = () => report('closed');
-  connection.addTrack(track, sharedScreen);
+  // Text matters more than smooth motion on a desktop.
+  track.contentHint = 'detail';
+  const sender = connection.addTrack(track, sharedScreen);
   chrome.webview.postMessage({ type: 'screen', value: track.label });
   await connection.setLocalDescription(await connection.createAnswer());
+  const settings = sender.getParameters();
+  settings.degradationPreference = 'maintain-resolution';
+  settings.encodings.forEach(encoding => { encoding.maxBitrate = 8_000_000; });
+  await sender.setParameters(settings);
   await routesReady();
   return connection.localDescription.sdp;
 }
@@ -123,26 +154,34 @@ function sendInput(video) {
   });
   window.addEventListener('contextmenu', event => event.preventDefault());
 
-  // Browsers scroll about 100 pixels for each wheel step, Windows counts 120.
+  // wheelDelta counts the wheel itself, 120 for each step, as Windows does. deltaY would include this PC's
+  // own scroll speed, and the other PC would then apply its speed on top.
   video.addEventListener('wheel', event => {
     event.preventDefault();
-    send({ t: 'wheel', x: Math.round(event.deltaX * 1.2), y: Math.round(-event.deltaY * 1.2) });
+    send({ t: 'wheel', x: Math.round(-event.wheelDeltaX), y: Math.round(event.wheelDeltaY) });
   }, { passive: false });
 
   const keys = new Set();
-  const key = (event, down) => {
-    event.preventDefault();
-    if (down) keys.add(event.code); else keys.delete(event.code);
-    send({ t: 'key', c: event.code, d: down });
+  const key = (code, down) => {
+    if (down) keys.add(code); else keys.delete(code);
+    send({ t: 'key', c: code, d: down });
   };
-  window.addEventListener('keydown', event => key(event, true));
-  window.addEventListener('keyup', event => key(event, false));
+  window.addEventListener('keydown', event => { event.preventDefault(); key(event.code, true); });
+  window.addEventListener('keyup', event => { event.preventDefault(); key(event.code, false); });
+
+  // The app catches keys such as Windows and PrtSc, which never reach a page.
+  chrome.webview.addEventListener('message', event => key(event.data.code, event.data.down));
 
   // Without this, Alt+Tab here would leave Alt pressed on the other PC.
   window.addEventListener('blur', () => {
     keys.forEach(code => send({ t: 'key', c: code, d: false }));
     keys.clear();
   });
+}
+
+// Tells the viewer that Windows is showing a prompt that cannot be shared.
+function tell(notice) {
+  if (channel?.readyState === 'open') channel.send(notice);
 }
 
 async function stop() {

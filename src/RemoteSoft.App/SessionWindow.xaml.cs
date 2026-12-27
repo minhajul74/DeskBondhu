@@ -1,5 +1,9 @@
+using System.IO;
 using System.Windows;
+using System.Windows.Automation;
+using System.Windows.Input;
 using System.Windows.Media;
+using System.Windows.Threading;
 using Microsoft.Web.WebView2.Core;
 using RemoteSoft.Core;
 using RemoteSoft.Core.Sessions;
@@ -29,7 +33,9 @@ public partial class SessionWindow : Window
     private readonly ControlApproval? _approval;
     private readonly CancellationTokenSource _closed = new();
     private readonly TaskCompletionSource _connected = new();
+    private readonly DispatcherTimer _promptTimer = new() { Interval = TimeSpan.FromMilliseconds(500) };
     private InputPlayer? _input;
+    private KeyboardCapture? _keyboard;
     private int _stateVersion;
     private bool _ending;
     private bool _readyToClose;
@@ -41,25 +47,24 @@ public partial class SessionWindow : Window
     public SessionWindow(SessionContext context, ControlApproval? approval)
     {
         InitializeComponent();
+        TitleBar.KeepResponsive(this);
         _context = context;
         _approval = approval;
         if (approval is not null)
         {
-            Width = 520;
-            Height = 130;
-            ResizeMode = ResizeMode.NoResize;
-            Topmost = true;
-            WindowStartupLocation = WindowStartupLocation.Manual;
-            Left = SystemParameters.WorkArea.Left + (SystemParameters.WorkArea.Width - Width) / 2;
-            Top = SystemParameters.WorkArea.Top;
-            Header.Background = (Brush)FindResource("DangerBrush");
-            StopButton.Content = "Stop Sharing";
+            ShowAsSharingTab();
+        }
+        else
+        {
+            // Text is only sharp when the picture does not have to be made much smaller.
+            WindowState = WindowState.Maximized;
         }
 
         HeaderText.Text = $"Connecting to {context.OtherName}…";
         Rtc.StateChanged += OnStateChanged;
         Rtc.ScreenChosen += label => _input = ScreenArea.FromCaptureLabel(label) is { } screen ? new InputPlayer(screen) : null;
         Rtc.InputReceived += OnInput;
+        Rtc.NoticeReceived += OnNotice;
         Loaded += Window_Loaded;
         Closing += (_, e) =>
         {
@@ -77,6 +82,89 @@ public partial class SessionWindow : Window
         };
     }
 
+    /// <summary>
+    /// A small red tab at the top of the screen, under a thin red line. It can be moved but not hidden, so the
+    /// person at this PC always knows that the screen is shared.
+    /// </summary>
+    private void ShowAsSharingTab()
+    {
+        WindowStyle = WindowStyle.None;
+        ResizeMode = ResizeMode.NoResize;
+        Topmost = true;
+        Height = 26;
+        SizeToContent = SizeToContent.Width;
+        WindowStartupLocation = WindowStartupLocation.Manual;
+        Top = SystemParameters.WorkArea.Top;
+
+        // The page needs one pixel to keep capturing.
+        Rtc.Width = Rtc.Height = 1;
+        var red = (Brush)FindResource("DangerBrush");
+        Background = Header.Background = red;
+        HeaderText.TextWrapping = TextWrapping.NoWrap;
+        HeaderText.FontSize = StopButton.FontSize = 12;
+        HeaderText.Margin = new Thickness(10, 0, 0, 0);
+        StopButton.Content = "Stop sharing";
+        StopButton.Background = StopButton.BorderBrush = red;
+        StopButton.Foreground = Brushes.White;
+        StopButton.FontWeight = FontWeights.SemiBold;
+        StopButton.Margin = new Thickness(0);
+        StopButton.Padding = new Thickness(8, 2, 10, 2);
+
+        var moved = false;
+        SizeChanged += (_, _) =>
+        {
+            if (!moved)
+            {
+                Left = SystemParameters.WorkArea.Left + (SystemParameters.WorkArea.Width - ActualWidth) / 2;
+            }
+        };
+        Header.Cursor = Cursors.SizeAll;
+        Header.MouseLeftButtonDown += (_, e) =>
+        {
+            if (e.ButtonState == MouseButtonState.Pressed)
+            {
+                moved = true;
+                DragMove();
+            }
+        };
+    }
+
+    // Once connected, the tab is only a dot and the Stop button. Pointing at it shows who is connected.
+    private void ShowSharingState()
+    {
+        var state = _input is null ? "Can see your screen" : "Can see and control your screen";
+        HeaderText.Text = "●";
+        Header.ToolTip = $"{state}: {_context.OtherName}";
+        AutomationProperties.SetName(HeaderText, (string)Header.ToolTip);
+    }
+
+    // Windows permission prompts cannot be shared. Without a word the viewer would only see a frozen picture.
+    private void WatchForPrompts()
+    {
+        if (_promptTimer.IsEnabled)
+        {
+            return;
+        }
+
+        var open = false;
+        _promptTimer.Tick += async (_, _) =>
+        {
+            if (Administrator.IsPromptOpen() != open)
+            {
+                open = !open;
+                try
+                {
+                    await Rtc.TellAsync(open ? "blocked" : "unblocked");
+                }
+                catch (Exception ex) when (ex is InvalidOperationException or System.Runtime.InteropServices.COMException)
+                {
+                    // The session is ending.
+                }
+            }
+        };
+        _promptTimer.Start();
+    }
+
     private void Stop_Click(object sender, RoutedEventArgs e) => End("You ended the session.");
 
     private void OnInput(string message)
@@ -85,6 +173,17 @@ public partial class SessionWindow : Window
         if (_approval is not null && !_ending && _connected.Task.IsCompleted && RemoteInput.Parse(message) is { } input)
         {
             _input?.Play(input);
+        }
+    }
+
+    private void OnNotice(string notice)
+    {
+        // The viewer must never be able to change the text on the sharing tab.
+        if (_approval is null && !_ending)
+        {
+            HeaderText.Text = notice == "blocked"
+                ? $"Windows is asking for permission on {_context.OtherName}. The person there must answer. The picture waits."
+                : $"Controlling {_context.OtherName}";
         }
     }
 
@@ -101,6 +200,9 @@ public partial class SessionWindow : Window
         _closed.Cancel();
         _approval?.Revoke();
         _input?.Dispose();
+        _keyboard?.Dispose();
+        _promptTimer.Stop();
+        WriteLog();
         await Rtc.StopAsync();
         _readyToClose = true;
 
@@ -124,7 +226,7 @@ public partial class SessionWindow : Window
         }
         catch (OperationCanceledException)
         {
-            End("The PCs could not connect in time. A firewall may be blocking the connection.");
+            End(ConnectionProblem());
         }
         catch (ServiceException ex)
         {
@@ -143,6 +245,7 @@ public partial class SessionWindow : Window
 
     private async Task ConnectAsync(CancellationToken ct)
     {
+        await UseRelayAsync(ct);
         var offer = await Rtc.CreateOfferAsync();
         await _context.Client.SendOfferAsync(
             await TokenAsync(ct), _context.RequestId, offer, _context.OwnKey.SignOffer(_context.RequestId, offer), ct);
@@ -180,7 +283,9 @@ public partial class SessionWindow : Window
                     return;
                 }
 
-                HeaderText.Text = $"{_context.OtherName} can see your screen";
+                new SharingLine(this).Show();
+                ShowSharingState();
+                await UseRelayAsync(ct);
                 var answer = await Rtc.ShareScreenAsync(details.Offer);
                 await _context.Client.SendAnswerAsync(
                     await TokenAsync(ct), _context.RequestId, _context.OwnDeviceId, answer,
@@ -189,6 +294,38 @@ public partial class SessionWindow : Window
             }
 
             await Task.Delay(TimeSpan.FromSeconds(1), ct);
+        }
+    }
+
+    private async Task UseRelayAsync(CancellationToken ct)
+    {
+        if (await _context.Client.GetIceServersAsync(await TokenAsync(ct), _context.RequestId, ct) is { } servers)
+        {
+            await Rtc.UseServersAsync(servers);
+        }
+    }
+
+    private string ConnectionProblem() =>
+        Rtc.Routes.Length == 0 || Rtc.Routes.EndsWith("other PC none", StringComparison.Ordinal)
+            ? "The other PC did not answer in time. Send a new request."
+        : Rtc.Routes.Contains("relay", StringComparison.Ordinal)
+            ? $"The PCs could not connect, even through the relay. ({Rtc.Routes})"
+            : $"These two networks do not allow a direct connection, and no relay was available. ({Rtc.Routes})";
+
+    // One line for each session, without names or network addresses.
+    private void WriteLog()
+    {
+        try
+        {
+            var log = AppFolder.File("session.log");
+            Directory.CreateDirectory(Path.GetDirectoryName(log)!);
+            var role = _approval is null ? "viewer" : "sharing";
+            var connected = _connected.Task.IsCompleted ? "connected" : "never connected";
+            File.AppendAllText(log, $"{DateTime.Now:u} {role}, {connected}, {Rtc.Routes}\n");
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            // The log is only for finding problems.
         }
     }
 
@@ -206,12 +343,12 @@ public partial class SessionWindow : Window
                 {
                     HeaderText.Text = $"Controlling {_context.OtherName}";
                     Rtc.FocusPage();
+                    _keyboard ??= new KeyboardCapture(this, Rtc.SendKey);
                 }
                 else
                 {
-                    HeaderText.Text = _input is null
-                        ? $"{_context.OtherName} can see your screen"
-                        : $"{_context.OtherName} can see and control your screen";
+                    ShowSharingState();
+                    WatchForPrompts();
                 }
 
                 break;
@@ -219,7 +356,7 @@ public partial class SessionWindow : Window
                 End($"{_context.OtherName} ended the session.");
                 break;
             case "failed":
-                End("The connection was lost.");
+                End(_connected.Task.IsCompleted ? "The connection was lost." : ConnectionProblem());
                 break;
             case "disconnected":
                 HeaderText.Text = "Connection interrupted. Trying to reconnect…";

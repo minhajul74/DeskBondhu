@@ -20,7 +20,14 @@ public partial class MainWindow : Window
     public MainWindow()
     {
         InitializeComponent();
+        TitleBar.KeepResponsive(this);
         RtcView.DeleteOldFolders();
+        if (Administrator.IsActive)
+        {
+            InstallsButton.Visibility = Visibility.Collapsed;
+            InstallsText.Visibility = Visibility.Visible;
+        }
+
         Loaded += Window_Loaded;
         Closed += (_, _) => Requests.Stop();
     }
@@ -107,6 +114,18 @@ public partial class MainWindow : Window
         catch (System.Runtime.InteropServices.COMException)
         {
             StatusText.Text = "Another program is using the clipboard. Try again.";
+        }
+    }
+
+    private void Installs_Click(object sender, RoutedEventArgs e)
+    {
+        if (Administrator.TryStart())
+        {
+            Close();
+        }
+        else
+        {
+            StatusText.Text = "RemoteSoft was not restarted. Installs are still not allowed.";
         }
     }
 

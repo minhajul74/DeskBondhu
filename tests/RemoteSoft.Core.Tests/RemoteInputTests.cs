@@ -50,6 +50,20 @@ public class RemoteInputTests
     [InlineData("F12", 0x58, false)]
     [InlineData("Delete", 0x53, true)]
     [InlineData("ArrowUp", 0x48, true)]
-    public void Scan_codes_match_the_standard_keyboard(string name, int value, bool extended) =>
-        Assert.Equal(new ScanCode((ushort)value, extended), ScanCode.FromBrowserCode(name));
+    [InlineData("PrintScreen", 0x37, true)]
+    [InlineData("MetaLeft", 0x5B, true)]
+    public void Scan_codes_match_the_standard_keyboard(string name, int value, bool extended)
+    {
+        var code = new ScanCode((ushort)value, extended);
+        Assert.Equal(code, ScanCode.FromBrowserCode(name));
+        Assert.Equal(name, code.ToBrowserCode());
+    }
+
+    [Fact]
+    public void Unusual_scan_codes_have_no_wrong_name()
+    {
+        Assert.Equal("ShiftRight", new ScanCode(0x36, true).ToBrowserCode());
+        Assert.Null(new ScanCode(0x21D, false).ToBrowserCode());
+        Assert.Null(new ScanCode(0, false).ToBrowserCode());
+    }
 }

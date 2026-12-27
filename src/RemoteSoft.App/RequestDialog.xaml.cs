@@ -23,10 +23,12 @@ public partial class RequestDialog : Window
     public RequestDialog(IncomingRequest request)
     {
         InitializeComponent();
+        TitleBar.KeepResponsive(this);
         RequestId = request.Id;
         _expiresAt = _shownAt + request.TimeLeft;
         SenderEmail.Text = request.SenderEmail;
         SenderDevice.Text = $"Address {request.SenderAddress}, PC name \"{request.SenderDeviceName}\"";
+        InstallsText.Visibility = Administrator.IsActive ? Visibility.Visible : Visibility.Collapsed;
         AcceptButton.IsEnabled = false;
         _timer.Tick += (_, _) => UpdateTime();
         _timer.Start();

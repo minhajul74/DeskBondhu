@@ -24,19 +24,47 @@ public partial class App : Application
         base.OnStartup(e);
 
         // Two copies would share one address. A second start brings the first window to the front instead.
-        _instance = new EventWaitHandle(false, EventResetMode.AutoReset, AppFolder.InstanceName, out var first);
-        if (!first)
+        if (!TryBecomeOnlyInstance(e.Args.Contains(Administrator.RestartArgument)))
         {
-            _instance.Set();
             Shutdown();
             return;
         }
 
         ThreadPool.RegisterWaitForSingleObject(
-            _instance, (_, _) => Dispatcher.BeginInvoke(ShowMainWindow), null, Timeout.Infinite, executeOnlyOnce: false);
+            _instance!, (_, _) => Dispatcher.BeginInvoke(ShowMainWindow), null, Timeout.Infinite, executeOnlyOnce: false);
         MainWindow = new MainWindow();
         MainWindow.Closed += (_, _) => Shutdown();
         MainWindow.Show();
+    }
+
+    private bool TryBecomeOnlyInstance(bool restarting)
+    {
+        try
+        {
+            // After a restart as administrator the previous copy needs a moment to close.
+            for (var attempt = 0; ; attempt++)
+            {
+                _instance = new EventWaitHandle(false, EventResetMode.AutoReset, AppFolder.InstanceName, out var first);
+                if (first)
+                {
+                    return true;
+                }
+
+                if (!restarting || attempt >= 50)
+                {
+                    _instance.Set();
+                    return false;
+                }
+
+                _instance.Dispose();
+                Thread.Sleep(200);
+            }
+        }
+        catch (UnauthorizedAccessException)
+        {
+            MessageBox.Show("RemoteSoft is already open as administrator.", "RemoteSoft");
+            return false;
+        }
     }
 
     private void Fail(Exception? error)

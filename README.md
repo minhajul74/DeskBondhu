@@ -4,7 +4,7 @@ A small, free remote desktop app for Windows 10 and 11. See and control a friend
 
 - Every PC gets a permanent 9-digit address.
 - Each request must be accepted on the other PC. There is no unattended access.
-- A red bar stays on screen while a PC is shared. **Stop Sharing** ends the session at once.
+- A thin red line and a small red tab stay on screen while a PC is shared. **Stop sharing** on the tab ends the session at once.
 - Screen, mouse and keyboard travel encrypted between the two PCs, not through the database.
 - No ads, waiting time, file transfer, chat or recording.
 
@@ -14,19 +14,29 @@ A small, free remote desktop app for Windows 10 and 11. See and control a friend
 2. The person who needs help reads out the address shown in the app.
 3. The helper types it under **Control another PC** and presses **Connect**.
 4. The other person presses **Accept**.
-5. Either person can end the session with **Stop Sharing** or **Disconnect**.
+5. Either person can end the session with **Stop sharing** or **Disconnect**.
 
 RemoteSoft must be open on both PCs.
 
+While the viewing window is in front, all keys go to the other PC, including PrtSc, the Windows key and Alt+Tab. Click a window on your own PC, such as one on a second screen, or use the mouse to minimize the viewer, to type on your PC again. Windows keeps Ctrl+Alt+Del and Windows+L for itself. A screenshot taken this way stays on the other PC.
+
+### Installing programs on the other PC
+
+Windows lets only administrator programs control installers and other administrator windows. The person at that PC can allow this:
+
+1. Before the session, they press **Allow installs on this PC** in RemoteSoft and answer Windows' question with **Yes**.
+2. RemoteSoft restarts as administrator until it is closed. The request dialog then warns that the other person can install programs and change Windows settings.
+
+Windows' own permission (UAC) prompts still have to be answered by the person at that PC. The picture waits meanwhile, and the viewer sees a message about it. RemoteSoft does not turn these prompts off.
+
 ## Status
 
-Early version. Screen sharing, mouse, keyboard and Stop were tested between two app panels on one Windows 11 PC, with a stand-in for the Supabase server. Sign-in, addresses and requests were also tried on a live Supabase project.
+Early version. Screen sharing, mouse, keyboard and Stop were tested between two app panels on one Windows 11 PC, with a stand-in for the Supabase server. Two separate PCs have also connected through a live Supabase project with the relay set up, with working mouse and keyboard.
 
 **Not yet tested:**
 
-- two separate PCs, or any connection over the internet
-- a full session, from Accept to Stop, through a live Supabase project
-- several screens
+- controlling an installer with **Allow installs on this PC**
+- sending PrtSc, the Windows key and Alt+Tab to the other PC, and the corrected scroll speed
 - Windows 10
 
 ## Adding a friend
@@ -86,13 +96,21 @@ Friends need 64-bit Windows 10 or 11. They unzip the file and start `RemoteSoft.
 
 If RemoteSoft closes because of an unexpected error, it shows a message and writes `%LOCALAPPDATA%\RemoteSoft\error.log`.
 
-## Connection limits
+## Connections and the relay
 
-RemoteSoft uses STUN to find a direct route between the PCs. Some networks block this, for example many mobile networks, office firewalls, and providers that share one public address among customers. The session then ends with "could not connect in time".
+RemoteSoft first looks for a direct route between the PCs. Many networks block this, for example mobile networks, office firewalls, and providers that share public addresses among customers. A relay (TURN) server then passes the encrypted traffic on. It cannot see the screen. Without a relay, such sessions end with a message that says so.
 
-The fix is a TURN server, which relays the encrypted traffic. **RemoteSoft does not include one yet.** [Cloudflare TURN](https://developers.cloudflare.com/realtime/turn/faq/) lists 1,000 GB a month free, then $0.05 per GB. Its secret key must stay on a server, such as a Supabase Edge Function that gives signed-in users [short-lived credentials](https://developers.cloudflare.com/realtime/turn/generate-credentials/). It must never be put in the app or this repository.
+To set up the relay:
 
-Windows also blocks remote input while an administrator window or a permission (UAC) prompt is in front. The person at that PC has to handle those.
+1. Create a TURN key on the [Cloudflare TURN page](https://dash.cloudflare.com/?to=/:account/realtime/turn). Cloudflare lists [1,000 GB a month free, then $0.05 per GB](https://developers.cloudflare.com/realtime/sfu/platform/pricing/), and may ask for a payment method.
+2. In the Supabase dashboard, save the key under **Edge Functions**, **Secrets**, as `CF_TURN_KEY_ID` and `CF_TURN_KEY_SECRET`. Never put them in the app or this repository.
+3. Under **Edge Functions**, deploy a function named `ice-servers` with the code in `supabase/functions/ice-servers/index.ts`. Keep **Verify JWT** on.
+
+The function gives relay passwords only to the two PCs of an accepted request. They expire after 12 hours, so a relayed session can last at most that long.
+
+`%LOCALAPPDATA%\RemoteSoft\session.log` records how each session tried to connect, without names or addresses.
+
+With several screens, RemoteSoft shares the main one. The others cannot be seen or controlled.
 
 ## Free hosting limits
 

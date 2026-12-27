@@ -28,13 +28,20 @@ public readonly record struct ScanCode(ushort Value, bool Extended)
         .Concat(new (string, ScanCode)[]
         {
             ("NumpadEnter", new(0x1C, true)), ("ControlRight", new(0x1D, true)), ("NumpadDivide", new(0x35, true)),
-            ("AltRight", new(0x38, true)), ("NumLock", new(0x45, true)), ("Home", new(0x47, true)),
+            ("PrintScreen", new(0x37, true)), ("AltRight", new(0x38, true)), ("NumLock", new(0x45, true)), ("Home", new(0x47, true)),
             ("ArrowUp", new(0x48, true)), ("PageUp", new(0x49, true)), ("ArrowLeft", new(0x4B, true)),
             ("ArrowRight", new(0x4D, true)), ("End", new(0x4F, true)), ("ArrowDown", new(0x50, true)),
             ("PageDown", new(0x51, true)), ("Insert", new(0x52, true)), ("Delete", new(0x53, true)),
             ("MetaLeft", new(0x5B, true)), ("MetaRight", new(0x5C, true)), ("ContextMenu", new(0x5D, true)),
         })
         .ToDictionary(pair => pair.Item1, pair => pair.Item2);
+
+    private static readonly Dictionary<ScanCode, string> Names = Codes.ToDictionary(pair => pair.Value, pair => pair.Key);
+
+    /// <summary>The browser name of this key, or null when it is not a normal key.</summary>
+    public string? ToBrowserCode() =>
+        // Windows sometimes marks the right Shift key as extended although it is not.
+        Names.GetValueOrDefault(this) ?? (Value == 0x36 ? "ShiftRight" : null);
 
     public static ScanCode? FromBrowserCode(string? code) =>
         code is not null && Codes.TryGetValue(code, out var found) ? found : null;

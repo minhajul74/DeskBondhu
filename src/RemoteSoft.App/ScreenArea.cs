@@ -11,6 +11,28 @@ public readonly record struct ScreenArea(int Left, int Top, int Width, int Heigh
     /// </summary>
     public static ScreenArea? FromCaptureLabel(string label)
     {
+        var screens = ConnectedScreens();
+        if (screens.Count == 1)
+        {
+            return screens.Values.Single();
+        }
+
+        var parts = label.Split(':');
+        return parts.Length >= 2 && parts[0] == "screen" && uint.TryParse(parts[1], out var number)
+            && screens.TryGetValue(number, out var found) ? found : null;
+    }
+
+    /// <summary>The name Edge gives the main screen when it lists what can be captured.</summary>
+    public static string MainScreenCaptureName()
+    {
+        // Windows always places the main screen at 0, 0. Edge numbers the screens in the same order as Windows.
+        var screens = ConnectedScreens().OrderBy(screen => screen.Key).Select(screen => screen.Value).ToList();
+        var main = screens.FindIndex(screen => screen is { Left: 0, Top: 0 });
+        return screens.Count > 1 && main >= 0 ? $"Screen {main + 1}" : "Entire screen";
+    }
+
+    private static Dictionary<uint, ScreenArea> ConnectedScreens()
+    {
         var screens = new Dictionary<uint, ScreenArea>();
         var device = new DisplayDevice { Size = Marshal.SizeOf<DisplayDevice>() };
         for (uint index = 0; EnumDisplayDevices(null, index, ref device, 0); index++)
@@ -22,14 +44,7 @@ public readonly record struct ScreenArea(int Left, int Top, int Width, int Heigh
             }
         }
 
-        if (screens.Count == 1)
-        {
-            return screens.Values.Single();
-        }
-
-        var parts = label.Split(':');
-        return parts.Length >= 2 && parts[0] == "screen" && uint.TryParse(parts[1], out var number)
-            && screens.TryGetValue(number, out var found) ? found : null;
+        return screens;
     }
 
     [DllImport("user32.dll", CharSet = CharSet.Unicode)]
