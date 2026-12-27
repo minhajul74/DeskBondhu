@@ -25,6 +25,9 @@ public sealed class InputPlayer(ScreenArea screen) : IDisposable
 
         switch (input)
         {
+            case RemoteInput.Text text:
+                CopiedText.TrySet(text.Value);
+                break;
             case RemoteInput.Move move:
                 Send(MouseAt(move.X, move.Y, 0));
                 break;

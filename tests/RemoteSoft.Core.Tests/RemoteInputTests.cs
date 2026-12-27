@@ -15,6 +15,19 @@ public class RemoteInputTests
             RemoteInput.Parse("""{"t":"key","c":"KeyA","d":true}"""));
     }
 
+    [Fact]
+    public void Parse_reads_text_up_to_the_limit()
+    {
+        static string Message(string text) => $$"""{"t":"text","v":{{System.Text.Json.JsonSerializer.Serialize(text)}}}""";
+        Assert.Equal(new RemoteInput.Text("আমি \"a\"\r\n"), RemoteInput.Parse(Message("আমি \"a\"\r\n")));
+
+        var longest = new string('\u0001', RemoteInput.MaxTextLength);
+        Assert.Equal(new RemoteInput.Text(longest), RemoteInput.Parse(Message(longest)));
+        Assert.Null(RemoteInput.Parse(Message(longest + "a")));
+        Assert.Null(RemoteInput.Parse(Message("")));
+        Assert.Null(RemoteInput.Parse("""{"t":"text","v":5}"""));
+    }
+
     [Theory]
     [InlineData("")]
     [InlineData("bye")]

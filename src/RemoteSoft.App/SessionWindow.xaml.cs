@@ -36,6 +36,7 @@ public partial class SessionWindow : Window
     private readonly DispatcherTimer _promptTimer = new() { Interval = TimeSpan.FromMilliseconds(500) };
     private InputPlayer? _input;
     private KeyboardCapture? _keyboard;
+    private readonly CopiedText _copied = new();
     private int _stateVersion;
     private bool _ending;
     private bool _readyToClose;
@@ -174,6 +175,25 @@ public partial class SessionWindow : Window
         {
             _input?.Play(input);
         }
+    }
+
+    // Copied text leaves this PC only when the person pastes it into the session.
+    private void SendKey(string code, bool down)
+    {
+        if (_copied.TakeForPaste(code, down) is { } text)
+        {
+            if (text.Length > RemoteInput.MaxTextLength)
+            {
+                // Without the text, the key would paste something else.
+                HeaderText.Text = $"The copied text is too long to paste. The limit is {RemoteInput.MaxTextLength:N0} characters.";
+                return;
+            }
+
+            HeaderText.Text = $"Controlling {_context.OtherName}";
+            Rtc.SendText(text);
+        }
+
+        Rtc.SendKey(code, down);
     }
 
     private void OnNotice(string notice)
@@ -343,7 +363,7 @@ public partial class SessionWindow : Window
                 {
                     HeaderText.Text = $"Controlling {_context.OtherName}";
                     Rtc.FocusPage();
-                    _keyboard ??= new KeyboardCapture(this, Rtc.SendKey);
+                    _keyboard ??= new KeyboardCapture(this, SendKey);
                 }
                 else
                 {

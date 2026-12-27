@@ -26,6 +26,8 @@ STUN finds a direct route between the PCs. When a network blocks direct connecti
 
 Mouse and keyboard actions travel over the same encrypted connection. Keys are sent as physical keys, so the controlled PC uses its own keyboard layout. If the app cannot tell which screen is shared, the session stays view-only.
 
+Text copied on the controlling PC is sent only when the person presses Ctrl+V or Shift+Insert in the session, just before that key. Nothing is sent when they only copy, and the shared PC never sends its clipboard. Files and pictures are not supported.
+
 ## Connection flow
 
 1. A makes a new signing key for this request and sends the public half with it.

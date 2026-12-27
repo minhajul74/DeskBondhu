@@ -169,8 +169,11 @@ function sendInput(video) {
   window.addEventListener('keydown', event => { event.preventDefault(); key(event.code, true); });
   window.addEventListener('keyup', event => { event.preventDefault(); key(event.code, false); });
 
-  // The app catches keys such as Windows and PrtSc, which never reach a page.
-  chrome.webview.addEventListener('message', event => key(event.data.code, event.data.down));
+  // The app catches keys such as Windows and PrtSc, which never reach a page, and sends text to paste.
+  chrome.webview.addEventListener('message', event => {
+    const { text, code, down } = event.data;
+    if (text) send({ t: 'text', v: text }); else key(code, down);
+  });
 
   // Without this, Alt+Tab here would leave Alt pressed on the other PC.
   window.addEventListener('blur', () => {

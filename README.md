@@ -6,6 +6,7 @@ A small, free remote desktop app for Windows 10 and 11. See and control a friend
 - Each request must be accepted on the other PC. There is no unattended access.
 - A thin red line and a small red tab stay on screen while a PC is shared. **Stop sharing** on the tab ends the session at once.
 - Screen, mouse and keyboard travel encrypted between the two PCs, not through the database.
+- Text copied on your PC can be pasted on the other PC. Files and pictures cannot.
 - No ads, waiting time, file transfer, chat or recording.
 
 ## Using it
@@ -19,6 +20,8 @@ A small, free remote desktop app for Windows 10 and 11. See and control a friend
 RemoteSoft must be open on both PCs.
 
 While the viewing window is in front, all keys go to the other PC, including PrtSc, the Windows key and Alt+Tab. Click a window on your own PC, such as one on a second screen, or use the mouse to minimize the viewer, to type on your PC again. Windows keeps Ctrl+Alt+Del and Windows+L for itself. A screenshot taken this way stays on the other PC.
+
+To paste text from your PC, copy it as usual, click the shared picture and press Ctrl+V. The text goes to the other PC's clipboard at that moment, up to 50,000 characters. The paste command in a right-click menu does not fetch it. Text copied on the other PC does not come back to yours.
 
 ### Installing programs on the other PC
 

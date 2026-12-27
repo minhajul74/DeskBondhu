@@ -113,6 +113,10 @@ public sealed class RtcView : ContentControl, IDisposable
     public void SendKey(string code, bool down) =>
         _web.CoreWebView2?.PostWebMessageAsJson(JsonSerializer.Serialize(new { code, down }));
 
+    /// <summary>Puts text on the other PC's clipboard. Keys sent afterwards arrive after it.</summary>
+    public void SendText(string text) =>
+        _web.CoreWebView2?.PostWebMessageAsJson(JsonSerializer.Serialize(new { text }));
+
     public Task TellAsync(string notice) => CallAsync($"tell({JsonSerializer.Serialize(notice)})");
 
     public Task AcceptAnswerAsync(string answer) => CallAsync($"acceptAnswer({JsonSerializer.Serialize(answer)})");
