@@ -5,7 +5,7 @@
         Title="RemoteSoft session" Width="1100" Height="700" WindowStartupLocation="CenterScreen" FontSize="14"
         Icon="RemoteSoft.ico">
     <DockPanel>
-        <DockPanel x:Name="Header" DockPanel.Dock="Top" Background="{StaticResource CardBrush}">
+        <DockPanel x:Name="Header" DockPanel.Dock="Top" Background="{StaticResource AccentBrush}">
             <Button x:Name="StopButton" DockPanel.Dock="Right" Content="Disconnect" Padding="16,8" Margin="12" Click="Stop_Click" />
             <TextBlock x:Name="HeaderText" Foreground="White" FontWeight="SemiBold" VerticalAlignment="Center"
                        TextWrapping="Wrap" Margin="16,12,0,12" AutomationProperties.LiveSetting="Assertive" />

@@ -2,70 +2,97 @@
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:local="clr-namespace:RemoteSoft.App"
-        Title="RemoteSoft" Height="700" Width="440" MinHeight="480" MinWidth="400" Icon="RemoteSoft.ico"
+        Title="RemoteSoft" Height="720" Width="480" MinHeight="480" MinWidth="420" Icon="RemoteSoft.ico"
         WindowStartupLocation="CenterScreen" FontSize="14"
         Background="{StaticResource PageBrush}" Foreground="{StaticResource TextBrush}">
-    <ScrollViewer VerticalScrollBarVisibility="Auto">
-        <StackPanel Width="340" VerticalAlignment="Center" Margin="0,16">
-            <TextBlock Text="RemoteSoft" FontSize="28" FontWeight="SemiBold" HorizontalAlignment="Center" />
-            <TextBlock Text="See and control a friend's PC, with their permission" Foreground="{StaticResource MutedBrush}"
-                       TextWrapping="Wrap" TextAlignment="Center" Margin="0,4,0,20" />
+    <Grid>
+        <Path Fill="#66BFD6FA" Stretch="Fill" VerticalAlignment="Bottom" Height="420" Data="M0,0 C30,8 55,60 62,100 L0,100 Z" HorizontalAlignment="Left" Width="260" />
+        <Path Fill="#66AFCBF8" Stretch="Fill" VerticalAlignment="Bottom" Height="300" Data="M100,0 C60,10 30,70 0,100 L100,100 Z" HorizontalAlignment="Right" Width="320" />
+        <Path Fill="#559DBEF5" Stretch="Fill" VerticalAlignment="Bottom" Height="170" Data="M100,0 C60,10 35,80 0,100 L100,100 Z" HorizontalAlignment="Right" Width="230" />
 
-            <Border x:Name="SignInPanel" Style="{StaticResource Card}">
-                <StackPanel>
-                    <Border Background="{StaticResource FieldBrush}" BorderBrush="{StaticResource LineBrush}" BorderThickness="1"
-                            CornerRadius="12" Padding="4">
-                        <UniformGrid Columns="2">
-                            <RadioButton x:Name="SignInTab" Content="Sign In" Style="{StaticResource Tab}" IsChecked="True" Click="Tab_Click" />
-                            <RadioButton x:Name="CreateTab" Content="Create Account" Style="{StaticResource Tab}" Click="Tab_Click" />
-                        </UniformGrid>
+        <ScrollViewer VerticalScrollBarVisibility="Auto">
+            <StackPanel Width="376" VerticalAlignment="Center" Margin="0,16">
+                <Grid x:Name="SignInPanel">
+                    <!-- The shadow has its own border, because an effect blurs the text inside it. -->
+                    <Border Style="{StaticResource Card}" BorderThickness="0">
+                        <Border.Effect>
+                            <DropShadowEffect Color="#1E4E9E" Opacity="0.18" BlurRadius="28" ShadowDepth="8" Direction="270" />
+                        </Border.Effect>
                     </Border>
-                    <Label Content="_Email" Target="{Binding ElementName=EmailBox}" Padding="0,18,0,6" />
-                    <TextBox x:Name="EmailBox" MaxLength="254" />
-                    <local:PasswordField x:Name="PasswordInput" Label="Password" />
-                    <StackPanel x:Name="CreateFields" Visibility="Collapsed">
-                        <TextBlock Text="At least 8 characters. Remember it, because it cannot be reset."
-                                   Foreground="{StaticResource MutedBrush}" FontSize="12" TextWrapping="Wrap" Margin="0,6,0,0" />
-                        <local:PasswordField x:Name="ConfirmInput" Label="Confirm password" />
-                    </StackPanel>
-                    <Button x:Name="ForgotButton" Content="Forgot your password?" Style="{StaticResource Link}"
-                            HorizontalAlignment="Right" Margin="0,6,0,0" Click="Forgot_Click" />
-                    <Button x:Name="SubmitButton" Content="Sign In" IsDefault="True" Margin="0,16,0,0" Padding="16,12"
-                            Style="{StaticResource Primary}" Click="Submit_Click" />
+                    <Border Style="{StaticResource Card}" BorderThickness="0" Padding="30,26">
+                        <StackPanel>
+                            <Control Template="{StaticResource LogoWithName}" Focusable="False" />
+                            <TextBlock x:Name="TitleText" Text="Sign In" FontSize="24" FontWeight="Bold" HorizontalAlignment="Center" Margin="0,18,0,0" />
+                            <TextBlock x:Name="SubtitleText" Text="Connect to a friend's PC, with their permission." Foreground="{StaticResource MutedBrush}"
+                                       TextWrapping="Wrap" TextAlignment="Center" Margin="0,4,0,4" />
+                            <Label Content="_Email" Target="{Binding ElementName=EmailBox}" FontWeight="SemiBold" Padding="0,12,0,6" />
+                            <Grid>
+                                <TextBox x:Name="EmailBox" MaxLength="254" Padding="44,11,12,11" />
+                                <Path Style="{StaticResource FieldIcon}" Data="M1,1 H19 V15 H1 Z M1,2 L10,9 L19,2" />
+                                <TextBlock Text="Enter your email">
+                                    <TextBlock.Style>
+                                        <Style TargetType="TextBlock" BasedOn="{StaticResource FieldHint}">
+                                            <Setter Property="Visibility" Value="Collapsed" />
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding Text, ElementName=EmailBox}" Value="">
+                                                    <Setter Property="Visibility" Value="Visible" />
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </TextBlock.Style>
+                                </TextBlock>
+                            </Grid>
+                            <local:PasswordField x:Name="PasswordInput" Label="Password" Hint="Enter your password" />
+                            <StackPanel x:Name="CreateFields" Visibility="Collapsed">
+                                <TextBlock Text="At least 8 characters. It cannot be reset."
+                                           Foreground="{StaticResource MutedBrush}" FontSize="12" Margin="0,5,0,0" />
+                                <local:PasswordField x:Name="ConfirmInput" Label="Confirm password" Hint="Type it again" />
+                            </StackPanel>
+                            <Button x:Name="ForgotButton" Content="Forgot password?" Style="{StaticResource Link}"
+                                    HorizontalAlignment="Right" Margin="0,6,-4,0" Click="Forgot_Click" />
+                            <Button x:Name="SubmitButton" Content="Sign In" IsDefault="True" FontSize="15" Margin="0,18,0,0" Padding="16,12"
+                                    Style="{StaticResource Primary}" Click="Submit_Click" />
+                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,12,0,0">
+                                <TextBlock x:Name="SwitchText" Text="Don't have an account?" Foreground="{StaticResource MutedBrush}" VerticalAlignment="Center" />
+                                <Button x:Name="SwitchButton" Content="Create account" Style="{StaticResource Link}" FontWeight="SemiBold" Click="Switch_Click" />
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+                </Grid>
+                <StackPanel x:Name="AccountPanel" Visibility="Collapsed">
+                    <Control Template="{StaticResource LogoWithName}" Focusable="False" Margin="0,0,0,18" />
+                    <Border Style="{StaticResource Card}">
+                        <StackPanel>
+                            <TextBlock Text="This PC's address" FontWeight="SemiBold" />
+                            <DockPanel Margin="0,8,0,0">
+                                <Button x:Name="CopyButton" DockPanel.Dock="Right" Content="Copy" VerticalAlignment="Center" Click="Copy_Click" />
+                                <TextBox x:Name="AddressText" IsReadOnly="True" BorderThickness="0" Background="Transparent" Padding="0"
+                                         FontSize="28" FontWeight="SemiBold" Foreground="{StaticResource AccentBrush}"
+                                         AutomationProperties.Name="This PC's address" />
+                            </DockPanel>
+                            <TextBlock Text="Give this to a friend who should control this PC. Keep RemoteSoft open, and you will be asked first."
+                                       Foreground="{StaticResource MutedBrush}" FontSize="12" TextWrapping="Wrap" Margin="0,8,0,0" />
+                            <Button x:Name="InstallsButton" Content="Allow installs on this PC" Margin="0,12,0,0" Click="Installs_Click"
+                                    ToolTip="Restarts RemoteSoft as administrator, so a friend you accept can also control installers." />
+                            <TextBlock x:Name="InstallsText" Visibility="Collapsed" TextWrapping="Wrap" FontSize="12" Margin="0,12,0,0"
+                                       Foreground="{StaticResource DangerBrush}"
+                                       Text="Installs are allowed until you close RemoteSoft." />
+                            <Button x:Name="RetryButton" Content="Try again" Margin="0,12,0,0" Visibility="Collapsed" Click="Retry_Click" />
+                        </StackPanel>
+                    </Border>
+                    <Border x:Name="RequestsCard" Style="{StaticResource Card}" Margin="0,12,0,0" Visibility="Collapsed">
+                        <local:RequestsPanel x:Name="Requests" />
+                    </Border>
+                    <DockPanel Margin="0,16,0,0">
+                        <Button x:Name="SignOutButton" DockPanel.Dock="Right" Content="Sign out" Click="SignOut_Click" />
+                        <TextBlock x:Name="AccountEmail" Foreground="{StaticResource MutedBrush}" VerticalAlignment="Center"
+                                   TextTrimming="CharacterEllipsis" Margin="0,0,12,0" />
+                    </DockPanel>
                 </StackPanel>
-            </Border>
-            <StackPanel x:Name="AccountPanel" Visibility="Collapsed">
-                <Border Style="{StaticResource Card}">
-                    <StackPanel>
-                        <TextBlock Text="This PC's address" FontWeight="SemiBold" />
-                        <DockPanel Margin="0,8,0,0">
-                            <Button x:Name="CopyButton" DockPanel.Dock="Right" Content="Copy" VerticalAlignment="Center" Click="Copy_Click" />
-                            <TextBox x:Name="AddressText" IsReadOnly="True" BorderThickness="0" Background="Transparent" Padding="0"
-                                     FontSize="28" FontWeight="SemiBold" Foreground="{StaticResource AccentBrush}"
-                                     AutomationProperties.Name="This PC's address" />
-                        </DockPanel>
-                        <TextBlock Text="Give this to a friend who should control this PC. Keep RemoteSoft open, and you will be asked first."
-                                   Foreground="{StaticResource MutedBrush}" FontSize="12" TextWrapping="Wrap" Margin="0,8,0,0" />
-                        <Button x:Name="InstallsButton" Content="Allow installs on this PC" Margin="0,12,0,0" Click="Installs_Click"
-                                ToolTip="Restarts RemoteSoft as administrator, so a friend you accept can also control installers." />
-                        <TextBlock x:Name="InstallsText" Visibility="Collapsed" TextWrapping="Wrap" FontSize="12" Margin="0,12,0,0"
-                                   Foreground="{StaticResource WarningBrush}"
-                                   Text="Installs are allowed until you close RemoteSoft." />
-                        <Button x:Name="RetryButton" Content="Try again" Margin="0,12,0,0" Visibility="Collapsed" Click="Retry_Click" />
-                    </StackPanel>
-                </Border>
-                <Border x:Name="RequestsCard" Style="{StaticResource Card}" Margin="0,12,0,0" Visibility="Collapsed">
-                    <local:RequestsPanel x:Name="Requests" />
-                </Border>
-                <DockPanel Margin="0,16,0,0">
-                    <Button x:Name="SignOutButton" DockPanel.Dock="Right" Content="Sign out" Click="SignOut_Click" />
-                    <TextBlock x:Name="AccountEmail" Foreground="{StaticResource MutedBrush}" VerticalAlignment="Center"
-                               TextTrimming="CharacterEllipsis" Margin="0,0,12,0" />
-                </DockPanel>
-            </StackPanel>
 
-            <TextBlock x:Name="StatusText" TextWrapping="Wrap" TextAlignment="Center" Margin="0,16,0,0" MinHeight="40"
-                       AutomationProperties.LiveSetting="Polite" />
-        </StackPanel>
-    </ScrollViewer>
+                <TextBlock x:Name="StatusText" TextWrapping="Wrap" TextAlignment="Center" Margin="0,16,0,0" MinHeight="40"
+                           AutomationProperties.LiveSetting="Polite" />
+            </StackPanel>
+        </ScrollViewer>
+    </Grid>
 </Window>

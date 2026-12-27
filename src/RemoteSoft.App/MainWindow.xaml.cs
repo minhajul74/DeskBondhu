@@ -16,12 +16,12 @@ public partial class MainWindow : Window
     private RequestClient? _requests;
     private SessionClient? _sessionDetails;
     private RealtimeClient? _realtime;
+    private bool _creating;
 
     public MainWindow()
     {
         InitializeComponent();
         TitleBar.KeepResponsive(this);
-        TitleBar.UseDarkColors(this);
         RtcView.DeleteOldFolders();
         if (Administrator.IsActive)
         {
@@ -63,21 +63,24 @@ public partial class MainWindow : Window
         });
     }
 
-    private void Tab_Click(object sender, RoutedEventArgs e)
+    private void Switch_Click(object sender, RoutedEventArgs e)
     {
         StatusText.Text = "";
-        ShowTab();
+        ShowForm(!_creating);
     }
 
-    private void ShowTab()
+    private void ShowForm(bool creating)
     {
-        var creating = CreateTab.IsChecked == true;
+        _creating = creating;
         CreateFields.Visibility = creating ? Visibility.Visible : Visibility.Collapsed;
         ForgotButton.Visibility = creating ? Visibility.Collapsed : Visibility.Visible;
-        SubmitButton.Content = creating ? "Create Account" : "Sign In";
+        TitleText.Text = creating ? "Create Account" : "Sign In";
+        SubtitleText.Text = creating ? "All you need is an email and a password." : "Connect to a friend's PC, with their permission.";
+        SubmitButton.Content = TitleText.Text;
+        SwitchText.Text = creating ? "Already have an account?" : "Don't have an account?";
+        SwitchButton.Content = creating ? "Sign in" : "Create account";
         ConfirmInput.Clear();
     }
-
     private void Forgot_Click(object sender, RoutedEventArgs e) =>
         StatusText.Text = "Please create a new account with another Gmail address.";
 
@@ -89,7 +92,7 @@ public partial class MainWindow : Window
         {
             StatusText.Text = "Enter your email and password.";
         }
-        else if (CreateTab.IsChecked == true)
+        else if (_creating)
         {
             await CreateAccountAsync(email, password);
         }
@@ -122,6 +125,7 @@ public partial class MainWindow : Window
                 ? await RegisterThisPcAsync(sessions)
                 : "Check your email for a confirmation link, then sign in. If you already have an account, just sign in.");
     }
+
     private async void SignOut_Click(object sender, RoutedEventArgs e) =>
         await RunAsync("Signing out…", async sessions =>
         {
@@ -222,8 +226,7 @@ public partial class MainWindow : Window
         if (session is not null)
         {
             PasswordInput.Clear();
-            SignInTab.IsChecked = true;
-            ShowTab();
+            ShowForm(creating: false);
         }
     }
 }

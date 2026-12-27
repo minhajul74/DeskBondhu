@@ -44,7 +44,6 @@ public partial class SessionWindow : Window
     {
         InitializeComponent();
         TitleBar.KeepResponsive(this);
-        TitleBar.UseDarkColors(this);
         _context = context;
         _approval = approval;
         if (approval is not null)

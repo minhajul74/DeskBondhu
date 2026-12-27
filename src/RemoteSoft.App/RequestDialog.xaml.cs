@@ -24,7 +24,6 @@ public partial class RequestDialog : Window
     {
         InitializeComponent();
         TitleBar.KeepResponsive(this);
-        TitleBar.UseDarkColors(this);
         RequestId = request.Id;
         _expiresAt = _shownAt + request.TimeLeft;
         SenderEmail.Text = request.SenderEmail;

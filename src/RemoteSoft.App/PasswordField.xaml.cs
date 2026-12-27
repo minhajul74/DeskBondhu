@@ -20,6 +20,12 @@ public partial class PasswordField : UserControl
         }
     }
 
+    public string Hint
+    {
+        get => HintText.Text;
+        set => HintText.Text = value;
+    }
+
     public string Password => ShowButton.IsChecked == true ? VisibleBox.Text : HiddenBox.Password;
 
     public void Clear()
@@ -28,6 +34,9 @@ public partial class PasswordField : UserControl
         HiddenBox.Clear();
         VisibleBox.Clear();
     }
+
+    private void Text_Changed(object sender, RoutedEventArgs e) =>
+        HintText.Visibility = Password.Length == 0 ? Visibility.Visible : Visibility.Collapsed;
 
     private void Show_Changed(object sender, RoutedEventArgs e)
     {

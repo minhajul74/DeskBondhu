@@ -9,7 +9,6 @@ namespace RemoteSoft.App;
 public static class TitleBar
 {
     private const int ButtonDown = 0x00A1, ButtonUp = 0x00A2, ButtonDoubleClick = 0x00A3, SystemCommand = 0x0112;
-    private const int DarkMode = 20;
     private const int MinimizeButton = 8, MaximizeButton = 9, CloseButton = 20;
     private const int Minimize = 0xF020, Maximize = 0xF030, Close = 0xF060, Restore = 0xF120;
 
@@ -45,16 +44,6 @@ public static class TitleBar
                 return 0;
             });
     };
-
-    // Older Windows 10 versions ignore this and keep a light title bar.
-    public static void UseDarkColors(Window window) => window.SourceInitialized += (_, _) =>
-    {
-        var on = 1;
-        _ = DwmSetWindowAttribute(new WindowInteropHelper(window).Handle, DarkMode, ref on, sizeof(int));
-    };
-
-    [DllImport("dwmapi.dll")]
-    private static extern int DwmSetWindowAttribute(nint window, int attribute, ref int value, int size);
 
     [DllImport("user32.dll")]
     [return: MarshalAs(UnmanagedType.Bool)]
