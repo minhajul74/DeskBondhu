@@ -40,9 +40,23 @@ While a PC is shared, this tab stays at the top of its screen, under a thin red 
 
 [docs/architecture.md](docs/architecture.md) explains the design, the security rules and their limits.
 
-## Creating an account
+## Your account
 
-Press **Create account** on the sign-in page, type an email address and a password of at least 8 characters, and type the password again. You are signed in at once. Each address can have one account. There is no password reset, so a forgotten password means a new account with another address.
+**Create an account**
+
+1. Start RemoteSoft and press **Create account** at the bottom of the sign-in page.
+2. Type your email address, a password of at least 8 characters, and the same password again.
+3. Press **Create Account**. You are signed in at once, and the app shows this PC's 9-digit address.
+
+Each email address can have one account. No confirmation email is sent.
+
+**Sign in**
+
+Type the same email address and password and press **Sign In**. RemoteSoft keeps you signed in on that PC until you press **Sign out**. The eye button shows the password you typed.
+
+**Forgot password?**
+
+A password cannot be reset or recovered. **Forgot password?** only shows a note that asks you to create a new account with another Gmail address. A new account also gets a new 9-digit address, so give that one to your friends.
 
 RemoteSoft does not check that an email address belongs to the person who typed it. Before accepting a request, make sure it really comes from the person you expect.
 
