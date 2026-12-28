@@ -10,7 +10,6 @@ namespace RemoteSoft.Core;
 public enum ServiceError
 {
     Rejected,
-
     Unavailable,
 }
 
@@ -90,7 +89,7 @@ public sealed class SupabaseHttp(HttpClient http, SupabaseOptions options)
         });
     }
 
-    // Supabase Auth names the field "error_code"; database functions name it "code".
+    // Supabase Auth uses "error_code", database functions use "code".
     private static string? ReadErrorCode(string body)
     {
         try

@@ -17,7 +17,6 @@ public sealed class EncryptedSessionStore(string path) : ISessionStore
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or CryptographicException or JsonException)
         {
-            // Missing or unreadable: the user simply signs in again.
             return null;
         }
     }
@@ -32,7 +31,7 @@ public sealed class EncryptedSessionStore(string path) : ISessionStore
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or CryptographicException)
         {
-            // The user stays signed in for this run and signs in again next time.
+            // Not saved: the user has to sign in again next time.
         }
     }
 

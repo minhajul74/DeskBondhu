@@ -1,8 +1,7 @@
-// Gives the two PCs of one accepted request a short-lived relay (TURN) password.
-// The long-term key stays in the Edge Function secrets CF_TURN_KEY_ID and CF_TURN_KEY_SECRET.
-// CF_ACCOUNT_ID and CF_ANALYTICS_TOKEN are used to read how much the relay has sent this month.
+// Gives the two PCs of an accepted request a short-lived relay (TURN) password.
+// Secrets: CF_TURN_KEY_ID, CF_TURN_KEY_SECRET, CF_ACCOUNT_ID and CF_ANALYTICS_TOKEN.
 
-// Cloudflare gives 1,000 GB free each month. The rest is room for sessions that are already running.
+// 1,000 GB a month are free. The rest is room for sessions that are already running.
 const monthlyLimitBytes = 800e9;
 
 const reply = (status: number, body: unknown) =>
@@ -27,7 +26,7 @@ async function rows(name: string, requestId: string, authorization: string): Pro
   return await response.json();
 }
 
-// Returns null when the number cannot be read.
+// Returns null when Cloudflare does not give a number.
 async function bytesThisMonth(): Promise<number | null> {
   const query = `query ($account: string!, $from: Date!) {
     viewer { accounts(filter: { accountTag: $account }) {
@@ -70,7 +69,7 @@ Deno.serve(async (request) => {
     return reply(400, { error: "Invalid request" });
   }
 
-  // The asking PC needs an accepted request. The other PC comes later, when connection details exist.
+  // The PC that sent the request asks first. The other PC can ask once connection details exist.
   const [sent] = await rows("get_sent_request", requestId, authorization);
   const allowed = sent
     ? sent.status === "accepted"
@@ -81,13 +80,13 @@ Deno.serve(async (request) => {
   const keySecret = Deno.env.get("CF_TURN_KEY_SECRET")?.trim();
   if (!keyId || !keySecret) return reply(503, { error: "No relay is set up" });
 
-  // The daily time of the person who asked for control also limits the relay password.
+  // The relay password expires when the controlling user's time for today is used up.
   const [time] = await rows("get_relay_seconds", requestId, authorization);
   if (!time?.seconds_left) return reply(429, { error: "Today's time is used up" });
 
   const used = await bytesThisMonth();
   if (used === null) return reply(503, { error: "The relay usage is not known" });
-  // The app explains this case, so somebody hears that the month's limit is reached.
+  // Not an error status, because the app shows a message for this case.
   if (used >= monthlyLimitBytes) return reply(200, { iceServers: [], limit_reached: true });
 
   const response = await fetch(

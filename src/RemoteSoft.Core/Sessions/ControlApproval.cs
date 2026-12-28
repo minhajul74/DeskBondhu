@@ -1,8 +1,7 @@
 namespace RemoteSoft.Core.Sessions;
 
-// The receiving PC's own record that the person here pressed Accept. Screen sharing may start only
-// through TryUse. It lives in memory only: an "accepted" status in the database, or an
-// Accept pressed before the app restarted, allows nothing.
+// Remembers that the person at this PC pressed Accept. Sharing starts only when TryUse returns true, so an
+// "accepted" status in the database is not enough. Kept in memory only.
 public sealed class ControlApproval(TimeProvider? clock = null)
 {
     // How long the other PC has to connect after Accept.
@@ -12,7 +11,7 @@ public sealed class ControlApproval(TimeProvider? clock = null)
     private readonly Lock _gate = new();
     private (Guid RequestId, string SenderKey, long AcceptedAt)? _approval;
 
-    // Call only when the person presses Accept. Replaces any earlier unused approval.
+    // Call only when the person presses Accept. Replaces an earlier approval.
     public void Grant(Guid requestId, string senderKey)
     {
         lock (_gate)
@@ -29,9 +28,8 @@ public sealed class ControlApproval(TimeProvider? clock = null)
         }
     }
 
-    // Checks a connection offer and uses up the approval. True only once, within the lifetime, for the
-    // approved request, and only when signed with the key shown in that request.
-    // A wrong offer does not use it up, so a stranger cannot block the real one.
+    // Works once, and only for an offer signed with the key from the accepted request.
+    // A wrong offer does not use up the approval, so a stranger cannot block the real one.
     public bool TryUse(Guid requestId, string offer, string signature)
     {
         lock (_gate)

@@ -481,9 +481,8 @@ $RECYCLE.BIN/
 # Vim temporary swap files
 *.swp
 
-# RemoteSoft: local configuration and source archives
+# RemoteSoft: local settings
 appsettings.Local.json
 .env
 .env.*
 !.env.example
-RemoteSoft_Backend_SQL.zip

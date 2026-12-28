@@ -9,7 +9,7 @@ public sealed class CopiedText
     private readonly HashSet<string> _held = [];
     private uint _handledVersion;
 
-    // Call for every key sent to the other PC. Returns text that must arrive before this key.
+    // Returns the text to send before this key, or null.
     public string? TakeForPaste(string code, bool down)
     {
         if (!down)
@@ -24,7 +24,7 @@ public sealed class CopiedText
         var version = GetClipboardSequenceNumber();
         if (control && code is "KeyC" or "KeyX" or "Insert")
         {
-            // Something was copied on the other PC. That is newer than what was copied here.
+            // The other PC now has newer copied text, so do not replace it with ours.
             _handledVersion = version;
             return null;
         }

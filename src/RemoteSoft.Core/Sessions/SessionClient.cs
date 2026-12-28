@@ -9,7 +9,7 @@ public sealed record Relay(string? Servers, bool LimitReached = false);
 
 public sealed class SessionClient(SupabaseHttp http)
 {
-    // The database keeps the real limit. The app uses this one until the first answer arrives.
+    // Used until the first answer arrives. The database enforces the limit.
     public static readonly TimeSpan DailyLimit = TimeSpan.FromHours(2);
 
     public const string DailyLimitMessage =

@@ -6,7 +6,7 @@ public enum RequestStatus { Pending, Accepted, Rejected, Cancelled, Expired }
 
 public sealed record SentRequest(Guid Id, TimeSpan TimeLeft);
 
-// The other PC's key is known once it accepts.
+// ReceiverKey is null until the other PC accepts.
 public sealed record SentRequestState(RequestStatus Status, string? ReceiverKey);
 
 public sealed record IncomingRequest(
@@ -57,7 +57,7 @@ public sealed class RequestClient(SupabaseHttp http)
                 row.GetProperty("sender_key").GetString() ?? throw new FormatException("Missing key."));
         }, ct);
 
-    // ownKey: This PC's key for the session to accept, or null to reject.
+    // Accepts with this PC's session key, or rejects when ownKey is null.
     public async Task RespondAsync(
         string accessToken, Guid requestId, Guid ownDeviceId, string? ownKey, CancellationToken ct = default)
     {

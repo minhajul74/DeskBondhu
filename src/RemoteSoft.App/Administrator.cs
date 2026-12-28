@@ -8,6 +8,7 @@ namespace RemoteSoft.App;
 public static class Administrator
 {
     public const string RestartArgument = "--restart";
+    private const uint ReadObjects = 1;
 
     public static bool IsActive => Environment.IsPrivilegedProcess;
 
@@ -28,10 +29,10 @@ public static class Administrator
         }
     }
 
-    // UAC prompts and the lock screen are on a separate desktop that can't be captured.
+    // UAC prompts and the lock screen use a separate desktop that this app cannot open or capture.
     public static bool IsPromptOpen()
     {
-        var desktop = OpenInputDesktop(0, false, 1);
+        var desktop = OpenInputDesktop(0, false, ReadObjects);
         if (desktop == 0)
         {
             return true;

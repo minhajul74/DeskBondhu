@@ -27,7 +27,7 @@
     <ApplicationManifest>app.manifest</ApplicationManifest>
   </PropertyGroup>
 
-  <!-- A release is one file that contains .NET, the web page and the settings. It also starts from inside a zip. -->
+  <!-- A release is one exe that contains .NET, the web page and the settings. -->
   <PropertyGroup Condition="'$(RuntimeIdentifier)' != ''">
     <SelfContained>true</SelfContained>
     <PublishSingleFile>true</PublishSingleFile>

@@ -1,9 +1,9 @@
 namespace RemoteSoft.Core.Sessions;
 
-// Physical keys, so the controlled PC uses its own keyboard layout.
+// A physical key. The controlled PC applies its own keyboard layout.
 public readonly record struct ScanCode(ushort Value, bool Extended)
 {
-    // Browser names (KeyboardEvent.code) in the order of consecutive scan codes.
+    // KeyboardEvent.code names, in scan code order.
     private static readonly (ushort First, string[] Names)[] Rows =
     [
         (0x01, ["Escape", "Digit1", "Digit2", "Digit3", "Digit4", "Digit5", "Digit6", "Digit7", "Digit8", "Digit9",

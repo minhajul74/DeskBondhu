@@ -6,7 +6,14 @@ namespace RemoteSoft.App;
 // Plays the other person's mouse and keyboard input. Dispose releases anything still held.
 public sealed class InputPlayer(ScreenArea screen) : IDisposable
 {
+    // Tags our own input so that KeyboardCapture ignores it.
     public const nint Mark = 0x52534F46;
+
+    private const uint MouseMove = 0x0001, MouseWheel = 0x0800, MouseHorizontalWheel = 0x1000;
+    private const uint MouseVirtualDesk = 0x4000, MouseAbsolute = 0x8000;
+    private const uint KeyExtended = 0x0001, KeyUp = 0x0002, KeyIsScanCode = 0x0008;
+    private const uint MouseType = 0, KeyboardType = 1;
+    private const int VirtualLeft = 76, VirtualTop = 77, VirtualWidth = 78, VirtualHeight = 79;
 
     private readonly HashSet<ScanCode> _keys = [];
     private readonly HashSet<MouseButton> _buttons = [];
@@ -28,7 +35,6 @@ public sealed class InputPlayer(ScreenArea screen) : IDisposable
                 Send(MouseAt(move.X, move.Y, 0));
                 break;
             case RemoteInput.Button button:
-                // A release without a press would confuse other programs.
                 if (button.Down ? _buttons.Add(button.Which) : _buttons.Remove(button.Which))
                 {
                     Send(MouseAt(button.X, button.Y, ButtonFlag(button.Which, button.Down)));
@@ -83,11 +89,11 @@ public sealed class InputPlayer(ScreenArea screen) : IDisposable
 
     private Input MouseAt(double x, double y, uint flags)
     {
-        // Windows expects 0 to 65535 across all screens together.
-        var left = GetSystemMetrics(76);
-        var top = GetSystemMetrics(77);
-        var width = GetSystemMetrics(78);
-        var height = GetSystemMetrics(79);
+        // SendInput expects 0 to 65535 across all screens together.
+        var left = GetSystemMetrics(VirtualLeft);
+        var top = GetSystemMetrics(VirtualTop);
+        var width = GetSystemMetrics(VirtualWidth);
+        var height = GetSystemMetrics(VirtualHeight);
         var pixelX = screen.Left + Math.Min((int)(x * screen.Width), screen.Width - 1);
         var pixelY = screen.Top + Math.Min((int)(y * screen.Height), screen.Height - 1);
         return Mouse(
@@ -103,24 +109,21 @@ public sealed class InputPlayer(ScreenArea screen) : IDisposable
         _ => down ? 0x0020u : 0x0040u,
     };
 
-    private const uint MouseMove = 0x0001, MouseWheel = 0x0800, MouseHorizontalWheel = 0x1000;
-    private const uint MouseVirtualDesk = 0x4000, MouseAbsolute = 0x8000;
-
     private static Input Mouse(int x, int y, int data, uint flags) => new()
     {
-        Type = 0,
+        Type = MouseType,
         Data = new InputData { Mouse = new MouseInput { X = x, Y = y, MouseData = data, Flags = flags, ExtraInfo = Mark } },
     };
 
     private static Input Keyboard(ScanCode code, bool down) => new()
     {
-        Type = 1,
+        Type = KeyboardType,
         Data = new InputData
         {
             Keyboard = new KeyboardInput
             {
                 Scan = code.Value,
-                Flags = 0x0008u | (code.Extended ? 0x0001u : 0) | (down ? 0 : 0x0002u),
+                Flags = KeyIsScanCode | (code.Extended ? KeyExtended : 0) | (down ? 0 : KeyUp),
                 ExtraInfo = Mark,
             },
         },

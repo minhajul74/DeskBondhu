@@ -5,17 +5,18 @@ using RemoteSoft.Core.Sessions;
 
 namespace RemoteSoft.App;
 
-// Keyboard hook for keys a page never sees (PrtSc, Win, Alt+Tab). Active only while the viewer is in front.
+// Sends keys that a web page never sees (PrtSc, Win, Alt+Tab), only while the viewer window is in front.
 public sealed class KeyboardCapture : IDisposable
 {
     private const int KeyboardHook = 13, KeyDown = 0x0100, SystemKeyDown = 0x0104;
+    private const uint ExtendedKey = 1;
 
     private readonly Window _window;
     private readonly nint _windowHandle;
     private readonly Action<string, bool> _send;
     private readonly HashSet<string> _held = [];
 
-    // Kept in a field: Windows calls it, so it must not be cleaned up.
+    // The field keeps the garbage collector from removing a callback that Windows still uses.
     private readonly HookCallback _callback;
     private readonly nint _hook;
 
@@ -46,15 +47,15 @@ public sealed class KeyboardCapture : IDisposable
         return CallNextHookEx(0, code, message, ref key);
     }
 
-    // Returns true when the key was for the other PC and Windows must not use it here.
+    // Returns true when Windows should not handle the key on this PC.
     private bool Handle(HookKey key, bool down)
     {
-        if (new ScanCode((ushort)key.ScanCode, (key.Flags & 1) != 0).ToBrowserCode() is not { } name)
+        if (new ScanCode((ushort)key.ScanCode, (key.Flags & ExtendedKey) != 0).ToBrowserCode() is not { } name)
         {
             return false;
         }
 
-        // A key that was already down before this window came to the front is released on this PC.
+        // A key pressed before this window came to the front is also released on this PC.
         if (down ? GetForegroundWindow() != _windowHandle : !_held.Remove(name))
         {
             return false;
@@ -65,7 +66,7 @@ public sealed class KeyboardCapture : IDisposable
             _held.Add(name);
         }
 
-        // Windows waits for this method, so the sending happens afterwards. The order is kept.
+        // Windows waits for this method, so send the key later.
         _window.Dispatcher.BeginInvoke(() => _send(name, down));
         return true;
     }

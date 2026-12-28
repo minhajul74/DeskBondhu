@@ -4,8 +4,7 @@ using RemoteSoft.Core.Auth;
 
 namespace RemoteSoft.Core;
 
-// Listens for changes to this PC's connection requests over Supabase Realtime.
-// A notification only means "look again": the app always reads the actual request from the database.
+// Reports that something changed in this PC's connection requests. The app then reads them from the database.
 public sealed class RealtimeClient(Uri socketUri, Func<CancellationToken, Task<string?>> getAccessToken)
 {
     private const string Topic = "realtime:connection-requests";
@@ -33,7 +32,7 @@ public sealed class RealtimeClient(Uri socketUri, Func<CancellationToken, Task<s
             catch (Exception ex) when (ex is WebSocketException or JsonException or ServiceException
                 or OperationCanceledException or IOException)
             {
-                // Try again below. The app also checks for requests on a timer meanwhile.
+                // Try again after the delay.
             }
 
             try
@@ -132,7 +131,7 @@ public sealed class RealtimeClient(Uri socketUri, Func<CancellationToken, Task<s
 
             switch (name.GetString())
             {
-                // "system" confirms the subscription, so look for anything missed while disconnected.
+                // "system" confirms the subscription. Something may have changed before it.
                 case "postgres_changes":
                 case "system" when IsOk(root):
                     changed();

@@ -8,8 +8,8 @@ public sealed class SessionManager(AuthClient client, ISessionStore store, TimeP
 
     public AuthSession? Current { get; private set; }
 
-    // Restores the saved session, checking it with the server. Returns null when there is none or
-    // the server refused it. When the server is unreachable it throws and keeps the saved session.
+    // Returns null when there is no saved session or the server refuses it.
+    // Throws when the server cannot be reached, and keeps the saved session.
     public Task<AuthSession?> RestoreAsync(CancellationToken ct = default) => LockedAsync(async () =>
     {
         var saved = store.Load();
@@ -32,7 +32,7 @@ public sealed class SessionManager(AuthClient client, ISessionStore store, TimeP
     public Task<AuthSession> SignInAsync(string email, string password, CancellationToken ct = default) =>
         LockedAsync(async () => Keep(await client.SignInAsync(email, password, ct)), ct);
 
-    // Returns a session that is still valid, refreshing it when needed, or null when signed out.
+    // Refreshes the session when it is about to expire. Returns null when signed out.
     public Task<AuthSession?> GetValidSessionAsync(CancellationToken ct = default) => LockedAsync(async () =>
     {
         if (Current is null || Current.ExpiresAt - RefreshMargin > _clock.GetUtcNow())
@@ -55,7 +55,7 @@ public sealed class SessionManager(AuthClient client, ISessionStore store, TimeP
             }
             catch (ServiceException)
             {
-                // The local session is already gone, which is what the user asked for.
+                // The user is already signed out on this PC.
             }
         }
 

@@ -1,6 +1,6 @@
 # RemoteSoft
 
-A small, free remote desktop app for Windows 10 and 11. See and control a friend's PC, only after they accept.
+A free remote desktop app for Windows 10 and 11. You can see and control a friend's PC after they accept your request.
 
 **C#, .NET 10, WPF, WebRTC, Supabase (PostgreSQL, Auth, Realtime, Edge Functions)**
 
@@ -10,11 +10,11 @@ A small, free remote desktop app for Windows 10 and 11. See and control a friend
   <img src="docs/images/main-window.png" alt="The main window with this PC's 9-digit address and a box to connect to another PC" width="270">
 </p>
 
-The other person always decides:
+The other person gets this question first:
 
 <img src="docs/images/request.png" alt="The dialog that asks a person to accept or reject a control request" width="380">
 
-While a PC is shared, this tab stays at the top of its screen, under a thin red line:
+A shared PC shows a thin red line and this tab at the top of its screen:
 
 <img src="docs/images/sharing-tab.png" alt="A small red tab with a Stop sharing button" width="160">
 
@@ -24,10 +24,10 @@ While a PC is shared, this tab stays at the top of its screen, under a thin red 
 - Every PC gets a permanent 9-digit address.
 - Each request must be accepted on the other PC. There is no unattended access.
 - **Stop sharing** on the red tab ends the session at once.
-- Screen, mouse and keyboard travel encrypted between the two PCs, not through the database.
+- The screen, mouse and keyboard data is encrypted and never goes through the database.
 - Text copied on your PC can be pasted on the other PC. Files and pictures cannot.
 - Each user can control other PCs for two hours a day. Sharing your own screen does not use this time.
-- No ads, waiting time, file transfer, chat or recording.
+- There are no ads, and no file transfer, chat or recording.
 
 ## How it is built
 
@@ -36,10 +36,10 @@ While a PC is shared, this tab stays at the top of its screen, under a thin red 
 | Desktop app | WPF on .NET 10, released as one exe that needs no installation |
 | Screen and input | WebRTC through Microsoft Edge WebView2, with a Cloudflare TURN relay for networks that block direct connections |
 | Accounts and requests | Supabase Auth, PostgreSQL functions with row level security and rate limits, and Realtime notifications |
-| Permission | Each accepted request gets its own signing keys. The PC being controlled checks the signature before it shares anything, so changing the database to "accepted" is not enough |
-| Tests | xUnit tests for the C# rules, and SQL tests for the database functions |
+| Permission | Each request has its own signing keys. The shared PC checks the signature before it shares anything, so changing the database to "accepted" is not enough |
+| Tests | xUnit for the C# code, and SQL tests for the database functions |
 
-[docs/architecture.md](docs/architecture.md) explains the design, the security rules and their limits.
+[docs/architecture.md](docs/architecture.md) explains the design and the security rules.
 
 ## Your account
 
@@ -57,9 +57,9 @@ Type the same email address and password and press **Sign In**. RemoteSoft keeps
 
 **Forgot password?**
 
-A password cannot be reset or recovered. **Forgot password?** only shows a note that asks you to create a new account with another Gmail address. A new account also gets a new 9-digit address, so give that one to your friends.
+Passwords cannot be reset. The link shows a note that asks you to create a new account with another Gmail address. The new account gets a new 9-digit address, so share that one with your friends.
 
-RemoteSoft does not check that an email address belongs to the person who typed it. Before accepting a request, make sure it really comes from the person you expect.
+RemoteSoft does not check who owns an email address. Before you accept a request, make sure it comes from the person you expect.
 
 ## Using it
 
@@ -71,18 +71,18 @@ RemoteSoft does not check that an email address belongs to the person who typed 
 
 RemoteSoft must be open on both PCs.
 
-While the viewing window is in front, all keys go to the other PC, including PrtSc, the Windows key and Alt+Tab. Click a window on your own PC, such as one on a second screen, or use the mouse to minimize the viewer, to type on your PC again. Windows keeps Ctrl+Alt+Del and Windows+L for itself. A screenshot taken this way stays on the other PC.
+While the viewing window is in front, all keys go to the other PC, including PrtSc, the Windows key and Alt+Tab. To type on your own PC again, minimize the viewer with the mouse or click another window. Ctrl+Alt+Del and Windows+L always stay on your PC.
 
-To paste text from your PC, copy it as usual, click the shared picture and press Ctrl+V. The text goes to the other PC's clipboard at that moment, up to 50,000 characters. The paste command in a right-click menu does not fetch it. Text copied on the other PC does not come back to yours.
+To paste text from your PC, copy it, click the shared picture and press Ctrl+V. The limit is 50,000 characters. Pasting from a right-click menu does not work, and text copied on the other PC does not come back to yours.
 
 ### Installing programs on the other PC
 
-Windows lets only administrator programs control installers and other administrator windows. The person at that PC can allow this:
+Installers can only be controlled when RemoteSoft runs as administrator on that PC. The person there can allow this:
 
 1. Before the session, they press **Allow installs on this PC** in RemoteSoft and answer Windows' question with **Yes**.
 2. RemoteSoft restarts as administrator until it is closed. The request dialog then warns that the other person can install programs and change Windows settings.
 
-Windows' own permission (UAC) prompts still have to be answered by the person at that PC. The picture waits meanwhile, and the viewer sees a message about it. RemoteSoft does not turn these prompts off.
+The person at that PC still has to answer Windows' own permission (UAC) prompts. Until then the picture stops and the viewer shows a message.
 
 ## Status
 
@@ -133,20 +133,20 @@ dotnet publish src/RemoteSoft.App -c Release -r win-x64 -p:DebugType=none -o pub
 Compress-Archive publish/release/RemoteSoft.exe publish/RemoteSoft-win-x64.zip -Force
 ```
 
-4. On GitHub, open **Releases**, choose **Draft a new release**, create a tag such as `v0.1.0`, attach the zip and publish.
+4. On GitHub, open **Releases**, choose **Draft a new release**, create a tag such as `v0.2.0`, attach the zip and publish.
 
-The exe contains your `appsettings.Local.json`, so everyone who has it can see the Project URL and publishable key. These are made to be public; the database rules protect the data.
+The exe contains your `appsettings.Local.json`, so anyone who has it can read the Project URL and publishable key. Both are meant to be public. The database rules protect the data.
 
-Friends need 64-bit Windows 10 or 11. They unzip the file and start `RemoteSoft.exe`; nothing is installed. The app is not code-signed, which has two effects:
+Friends need 64-bit Windows 10 or 11. They unzip the file and start `RemoteSoft.exe`. The app is not code-signed, so Windows may stop it:
 
-- SmartScreen may show "Windows protected your PC". **More info**, then **Run anyway** starts the app.
-- On Windows 11 PCs with [Smart App Control](https://support.microsoft.com/windows/smart-app-control-faq-285ea03d-fa88-4d56-882e-6698afdb7003) turned on, Windows can block the app with no way to allow just this one. The lasting fix is to sign the app.
+- If SmartScreen shows "Windows protected your PC", choose **More info**, then **Run anyway**.
+- On Windows 11 PCs with [Smart App Control](https://support.microsoft.com/windows/smart-app-control-faq-285ea03d-fa88-4d56-882e-6698afdb7003) turned on, Windows can block the app completely. Only signing the app would fix that.
 
 If RemoteSoft closes because of an unexpected error, it shows a message and writes `%LOCALAPPDATA%\RemoteSoft\error.log`.
 
 ## Connections and the relay
 
-RemoteSoft first looks for a direct route between the PCs. Many networks block this, for example mobile networks, office firewalls, and providers that share public addresses among customers. A relay (TURN) server then passes the encrypted traffic on. It cannot see the screen. Without a relay, such sessions end with a message that says so.
+RemoteSoft first tries a direct connection. Some networks block this, such as mobile networks and office firewalls. A relay (TURN) server then passes the encrypted traffic on without being able to read it. Without a relay, those sessions end with an error message.
 
 To set up the relay:
 
@@ -157,11 +157,11 @@ To set up the relay:
 
 The function gives relay passwords only to the two PCs of an accepted request. They expire when that day's two hours are used up.
 
-At 800 GB in a month the function stops giving out relay passwords, and the app says so when two networks need the relay. This keeps normal use inside the free 1,000 GB, but it is not a hard cap: Cloudflare has none, and a changed app could send more on passwords it already has.
+After 800 GB in a month the function gives out no more relay passwords, to stay inside the free 1,000 GB. This is not a hard limit, because passwords that were already given out keep working until they expire.
 
 `%LOCALAPPDATA%\RemoteSoft\session.log` records how each session tried to connect, without names or addresses.
 
-With several screens, RemoteSoft shares the main one. The others cannot be seen or controlled.
+On a PC with several screens, only the main one is shared.
 
 ## Free hosting limits
 

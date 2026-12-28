@@ -1,5 +1,5 @@
--- For a throwaway local PostgreSQL only. Run after the initial schema to imitate the live project,
--- as inspected on 2026-12-25. The live database was not built from exactly the same SQL.
+-- For a throwaway local PostgreSQL only. Run after the initial schema to match the live project,
+-- which was not created from exactly the same SQL.
 ALTER TABLE public.devices ALTER COLUMN device_name DROP NOT NULL;
 ALTER TABLE public.devices DROP CONSTRAINT devices_device_code_check, DROP CONSTRAINT devices_device_name_check;
 DROP INDEX public.connection_requests_receiver_idx, public.connection_requests_sender_idx;

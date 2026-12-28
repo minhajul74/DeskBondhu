@@ -10,7 +10,6 @@ public partial class App : Application
 
     public App()
     {
-        // Without these, an unexpected error would close the app with no explanation.
         DispatcherUnhandledException += (_, e) =>
         {
             e.Handled = true;
@@ -23,7 +22,7 @@ public partial class App : Application
     {
         base.OnStartup(e);
 
-        // Two copies would share one address. A second start brings the first window to the front instead.
+        // Two copies would share one address, so a second start only shows the first window.
         if (!TryBecomeOnlyInstance(e.Args.Contains(Administrator.RestartArgument)))
         {
             Shutdown();
@@ -41,7 +40,7 @@ public partial class App : Application
     {
         try
         {
-            // After a restart as administrator the previous copy needs a moment to close.
+            // After a restart as administrator, wait for the previous copy to close.
             for (var attempt = 0; ; attempt++)
             {
                 _instance = new EventWaitHandle(false, EventResetMode.AutoReset, AppFolder.InstanceName, out var first);
@@ -87,7 +86,7 @@ public partial class App : Application
 
         if (Dispatcher.CheckAccess())
         {
-            // Sharing must not continue behind the message.
+            // Stop sharing before the message box blocks the app.
             foreach (var session in Windows.OfType<SessionWindow>().ToList())
             {
                 session.Close();

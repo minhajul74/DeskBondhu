@@ -6,39 +6,38 @@ using Microsoft.Web.WebView2.Wpf;
 
 namespace RemoteSoft.App;
 
-// Runs web/session.js in WebView2, closed off from everything except that one page.
+// Runs web/session.js in a WebView2 that can open only that page.
 public sealed class RtcView : ContentControl, IDisposable
 {
     private const string Host = "session.remotesoft.example";
     private const string Page = $"https://{Host}/session.html";
 
-    // Shares the main screen without asking again after Accept.
-    // Real local addresses are needed to connect PCs on the same network; only the approved PC gets them.
+    // Picks the main screen without a second dialog, and uses real local addresses so that
+    // PCs on the same network can connect directly.
     private static string BrowserArguments =>
         $"--auto-select-desktop-capture-source=\"{ScreenArea.MainScreenCaptureName()}\" --disable-features=WebRtcHideLocalIpsWithMdns";
 
     private readonly WebView2 _web = new();
 
-    // A new folder for every session, so nothing is kept and sessions cannot disturb each other.
     private readonly string _dataFolder = AppFolder.NewSessionFolder();
     private bool _captureAllowed;
     private bool _disposed;
 
     public event Action<string>? StateChanged;
 
-    // The kinds of network route offered so far, for explaining a failed connection.
+    // The kinds of network route offered so far, used in error messages.
     public string Routes { get; private set; } = "";
 
     public event Action<string>? ScreenChosen;
 
     public event Action<string>? InputReceived;
 
-    // Reports "blocked" or "unblocked" from the sharing PC, on the viewing side.
+    // "blocked" or "unblocked", sent by the sharing PC.
     public event Action<string>? NoticeReceived;
 
     public RtcView() => Content = _web;
 
-    // Call once, after the control is part of an open window.
+    // Call once, after the window is open.
     public async Task StartAsync()
     {
         var environment = await CoreWebView2Environment.CreateAsync(null, _dataFolder,
@@ -105,11 +104,10 @@ public sealed class RtcView : ContentControl, IDisposable
 
     public Task<string> CreateOfferAsync() => CallAsync("createOffer()");
 
-    // Passes a key that the page cannot see to the other PC.
     public void SendKey(string code, bool down) =>
         _web.CoreWebView2?.PostWebMessageAsJson(JsonSerializer.Serialize(new { code, down }));
 
-    // Puts text on the other PC's clipboard. Keys sent afterwards arrive after it.
+    // Puts text on the other PC's clipboard.
     public void SendText(string text) =>
         _web.CoreWebView2?.PostWebMessageAsJson(JsonSerializer.Serialize(new { text }));
 
@@ -117,14 +115,14 @@ public sealed class RtcView : ContentControl, IDisposable
 
     public Task AcceptAnswerAsync(string answer) => CallAsync($"acceptAnswer({JsonSerializer.Serialize(answer)})");
 
-    // Starts capturing the screen. Call only after the approval for this offer was used.
+    // Call only after ControlApproval has accepted this offer.
     public Task<string> ShareScreenAsync(string offer)
     {
         _captureAllowed = true;
         return CallAsync($"shareScreen({JsonSerializer.Serialize(offer)})");
     }
 
-    // Ends the capture and tells the other PC. Never takes longer than half a second.
+    // Ends the capture and tells the other PC, within half a second.
     public async Task StopAsync()
     {
         StateChanged = null;
@@ -142,7 +140,7 @@ public sealed class RtcView : ContentControl, IDisposable
         catch (Exception ex) when (ex is TimeoutException or InvalidOperationException
             or System.Runtime.InteropServices.COMException)
         {
-            // Closing the browser process, which follows, ends the capture in any case.
+            // Dispose closes the browser process, which also ends the capture.
         }
     }
 
@@ -175,13 +173,13 @@ public sealed class RtcView : ContentControl, IDisposable
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
-            // Still in use. It is removed at the next start.
+            // Still in use. The next start removes it.
         }
     }
 
     private async Task<string> CallAsync(string expression)
     {
-        // Unlike ExecuteScriptAsync, this waits for promises and reports errors.
+        // ExecuteScriptAsync does not wait for promises or report errors.
         var reply = await _web.CoreWebView2.CallDevToolsProtocolMethodAsync("Runtime.evaluate",
             JsonSerializer.Serialize(new { expression, awaitPromise = true, returnByValue = true, userGesture = true }));
         using var json = JsonDocument.Parse(reply);

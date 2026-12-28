@@ -8,7 +8,7 @@ namespace RemoteSoft.App;
 
 public partial class RequestsPanel : UserControl
 {
-    // Realtime normally reports changes at once. This timer covers a lost connection.
+    // A fallback for when the Realtime connection is lost.
     private readonly DispatcherTimer _timer = new() { Interval = TimeSpan.FromSeconds(10) };
     private readonly HashSet<Guid> _handled = [];
     private readonly ControlApproval _approval = new();
@@ -180,7 +180,7 @@ public partial class RequestsPanel : UserControl
                 open.Dismiss();
             }
 
-            // One session at a time: a request that arrives during a session waits, and expires on its own.
+            // One session at a time. Other requests wait until they expire.
             if (_dialog is null && _session is null && incoming.FirstOrDefault(request => !_handled.Contains(request.Id)) is { } next)
             {
                 Ask(next);
@@ -222,7 +222,7 @@ public partial class RequestsPanel : UserControl
                 {
                     await _requests!.RespondAsync(token, request.Id, _deviceId, key.PublicKey, ct);
 
-                    // Never start sharing after a sign-out.
+                    // The user may have signed out in the meantime.
                     ct.ThrowIfCancellationRequested();
                 }
                 catch
@@ -267,7 +267,7 @@ public partial class RequestsPanel : UserControl
         }
         catch (OperationCanceledException)
         {
-            // Signed out meanwhile.
+            // The user signed out.
         }
         finally
         {

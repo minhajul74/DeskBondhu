@@ -1,16 +1,17 @@
 # Architecture
 
-How RemoteSoft is built, and why. The [README](../README.md) covers setup, releases and connection limits.
+This document explains the design. The [README](../README.md) covers setup, releases and the relay.
 
 ## Parts
 
 | Part | Role |
 | --- | --- |
 | `src/RemoteSoft.App` | WPF user interface, screen sharing and input handling (Windows only) |
-| `src/RemoteSoft.Core` | Rules and service calls that can be tested without a user interface |
+| `src/RemoteSoft.Core` | Supabase calls, permission checks and input parsing |
 | `tests/RemoteSoft.Core.Tests` | Unit tests |
-| `supabase/migrations` | Database schema and reviewed changes |
-| `supabase/tests` | Database checks for a throwaway local PostgreSQL |
+| `supabase/migrations` | Database schema |
+| `supabase/functions` | Edge Function for the relay |
+| `supabase/tests` | Database tests for a local PostgreSQL |
 
 Supabase handles sign-in, device records, connection requests and the exchange of connection details. Screen images and input never pass through the database.
 
@@ -20,7 +21,7 @@ The app uses WebRTC through Microsoft Edge WebView2.
 
 - WebView2 contains Edge's own WebRTC: encryption (DTLS-SRTP), congestion control, screen capture and video codecs.
 - Its runtime is part of Windows 11 and is installed on most Windows 10 PCs. The app shows a message when it is missing.
-- A C# WebRTC library would need separate native video codecs and more code of our own.
+- A C# WebRTC library would need separate video codecs and more code.
 
 STUN finds a direct route between the PCs. When a network blocks direct connections, a TURN server relays the encrypted traffic. The Edge Function `ice-servers` gives relay passwords to the two PCs of an accepted request; the long-term key stays in its secrets. Without a relay the app still tries a direct connection.
 
@@ -46,7 +47,7 @@ Text copied on the controlling PC is sent only when the person presses Ctrl+V or
 - The offer and answer contain the WebRTC certificate fingerprints. Signing them ties the encrypted connection to the two apps that made and accepted the request, so changed connection details are refused.
 - Both apps report a running session to the database every 30 seconds, and each app ends it when the two hours of the person in control are used up. A changed app on one side cannot make it longer. Two changed apps, or a second account, can.
 - Email addresses are not confirmed, so the address in a request does not prove who is asking. The request dialog says so.
-- Limit of this design: each app learns the other's public key through Supabase. Someone who controls the Supabase project could swap the keys while a request is being made.
+- Known weakness: the apps exchange public keys through Supabase, so someone who controls the Supabase project could swap them while a request is being made.
 - The app uses only the Supabase publishable key. Service-role keys never belong in the app or repository.
 - There is no unattended access.
 - RemoteSoft runs without administrator rights unless the person at that PC restarts it with **Allow installs on this PC**. Windows asks them first, and the permission dialog shows a warning. UAC prompts stay on Windows' protected desktop, which RemoteSoft can neither show nor control.

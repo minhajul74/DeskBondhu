@@ -33,10 +33,10 @@ public partial class SessionWindow : Window
     private readonly CancellationTokenSource _closed = new();
     private readonly TaskCompletionSource _connected = new();
     private readonly DispatcherTimer _promptTimer = new() { Interval = TimeSpan.FromMilliseconds(500) };
-    private InputPlayer? _input;
-    private KeyboardCapture? _keyboard;
     private readonly CopiedText _copied = new();
     private readonly Stopwatch _sinceCount = new();
+    private InputPlayer? _input;
+    private KeyboardCapture? _keyboard;
     private TimeSpan _allowed = SessionClient.DailyLimit;
     private bool _relayLimitReached;
     private int _stateVersion;
@@ -45,7 +45,7 @@ public partial class SessionWindow : Window
 
     public string Result { get; private set; } = "The session ended.";
 
-    // approval: Set on the PC that shares its screen, null on the PC that views it.
+    // approval is set on the sharing PC and null on the viewing PC.
     public SessionWindow(SessionContext context, ControlApproval? approval)
     {
         InitializeComponent();
@@ -58,7 +58,6 @@ public partial class SessionWindow : Window
         }
         else
         {
-            // Text is only sharp when the picture does not have to be made much smaller.
             WindowState = WindowState.Maximized;
         }
 
@@ -70,7 +69,7 @@ public partial class SessionWindow : Window
         Loaded += Window_Loaded;
         Closing += (_, e) =>
         {
-            // Alt+F4, the close button and sign-out all end the session the same way as the Stop button.
+            // Alt+F4, the close button and signing out must also end the session properly.
             if (!_readyToClose)
             {
                 e.Cancel = true;
@@ -84,7 +83,6 @@ public partial class SessionWindow : Window
         };
     }
 
-    // Can be moved but not hidden.
     private void ShowAsSharingTab()
     {
         WindowStyle = WindowStyle.None;
@@ -95,7 +93,7 @@ public partial class SessionWindow : Window
         WindowStartupLocation = WindowStartupLocation.Manual;
         Top = SystemParameters.WorkArea.Top;
 
-        // The page needs one pixel to keep capturing.
+        // The page stops capturing when it has no size.
         Rtc.Width = Rtc.Height = 1;
         var red = (Brush)FindResource("DangerBrush");
         Background = Header.Background = red;
@@ -128,7 +126,7 @@ public partial class SessionWindow : Window
         };
     }
 
-    // Once connected, the tab is only a dot and the Stop button. Pointing at it shows who is connected.
+    // The tab shows only a dot and the Stop button. Its tooltip says who is connected.
     private void ShowSharingState()
     {
         var state = _input is null ? "Can see your screen" : "Can see and control your screen";
@@ -137,7 +135,7 @@ public partial class SessionWindow : Window
         AutomationProperties.SetName(HeaderText, (string)Header.ToolTip);
     }
 
-    // Windows permission prompts cannot be shared. Without a word the viewer would only see a frozen picture.
+    // The picture freezes while a UAC prompt is open, so the viewer is told why.
     private void WatchForPrompts()
     {
         if (_promptTimer.IsEnabled)
@@ -168,7 +166,6 @@ public partial class SessionWindow : Window
 
     private void OnInput(string message)
     {
-        // Only a session that was accepted here, is connected and is not ending may control this PC.
         if (_approval is not null && !_ending && _connected.Task.IsCompleted && RemoteInput.Parse(message) is { } input)
         {
             _input?.Play(input);
@@ -182,7 +179,7 @@ public partial class SessionWindow : Window
         {
             if (text.Length > RemoteInput.MaxTextLength)
             {
-                // Without the text, the key would paste something else.
+                // Sending the key without the text would paste something else.
                 HeaderText.Text = $"The copied text is too long to paste. The limit is {RemoteInput.MaxTextLength:N0} characters.";
                 return;
             }
@@ -196,7 +193,7 @@ public partial class SessionWindow : Window
 
     private void OnNotice(string notice)
     {
-        // The viewer must never be able to change the text on the sharing tab.
+        // The other PC must not be able to change the text on the sharing tab.
         if (_approval is null && !_ending)
         {
             HeaderText.Text = notice == "blocked"
@@ -226,14 +223,13 @@ public partial class SessionWindow : Window
                 var before = ControllingText;
                 try
                 {
-                    var left = await _context.Client.CountTimeAsync(
+                    _allowed = await _context.Client.CountTimeAsync(
                         await TokenAsync(_closed.Token), _context.RequestId, ended: false, _closed.Token);
-                    _allowed = left;
                     _sinceCount.Restart();
                 }
                 catch (ServiceException ex) when (ex.Error == ServiceError.Unavailable)
                 {
-                    // Without the service, the time from the last answer keeps running down.
+                    // Keep counting down from the last answer.
                 }
 
                 if (TimeLeft <= TimeSpan.Zero)
@@ -296,7 +292,7 @@ public partial class SessionWindow : Window
         await Rtc.StopAsync();
         _readyToClose = true;
 
-        // Not from inside the Closing event, where Close is not allowed.
+        // Close cannot be called from inside the Closing event.
         _ = Dispatcher.BeginInvoke(Close);
     }
 
@@ -365,7 +361,7 @@ public partial class SessionWindow : Window
             var details = await _context.Client.GetAsync(await TokenAsync(ct), _context.RequestId, ct);
             if (details is not null)
             {
-                // Nothing is captured before this check passes.
+                // The screen must not be captured before this check.
                 if (!approval.TryUse(_context.RequestId, details.Offer, details.OfferSignature))
                 {
                     End("The connection did not match the request you accepted. Nothing was shared.");
@@ -418,7 +414,7 @@ public partial class SessionWindow : Window
         }
         catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
         {
-            // The log is only for finding problems.
+            // The session does not need the log.
         }
     }
 
@@ -450,7 +446,7 @@ public partial class SessionWindow : Window
 
                 break;
             case "closed":
-                // The other PC may notice the limit a moment earlier.
+                // The other PC may have reached the limit a moment earlier.
                 End(TimeLeft < TimeSpan.FromSeconds(3) ? LimitText : $"{_context.OtherName} ended the session.");
                 break;
             case "failed":

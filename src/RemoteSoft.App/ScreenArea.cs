@@ -4,8 +4,11 @@ namespace RemoteSoft.App;
 
 public readonly record struct ScreenArea(int Left, int Top, int Width, int Height)
 {
-    // Finds the screen that is being captured. WebRTC labels it "screen:N:0", where N is the Windows
-    // display number. Returns null when unsure, and then the session stays view-only.
+    private const uint Attached = 1;
+    private const int CurrentSettings = -1;
+
+    // WebRTC labels a captured screen "screen:N:0", where N is the Windows display number.
+    // Returns null when the screen is not found, and the session is then view-only.
     public static ScreenArea? FromCaptureLabel(string label)
     {
         var screens = ConnectedScreens();
@@ -22,7 +25,7 @@ public readonly record struct ScreenArea(int Left, int Top, int Width, int Heigh
     // The name Edge gives the main screen when it lists what can be captured.
     public static string MainScreenCaptureName()
     {
-        // Windows always places the main screen at 0, 0. Edge numbers the screens in the same order as Windows.
+        // The main screen is always at 0, 0. Edge numbers screens in the same order as Windows.
         var screens = ConnectedScreens().OrderBy(screen => screen.Key).Select(screen => screen.Value).ToList();
         var main = screens.FindIndex(screen => screen is { Left: 0, Top: 0 });
         return screens.Count > 1 && main >= 0 ? $"Screen {main + 1}" : "Entire screen";
@@ -35,7 +38,7 @@ public readonly record struct ScreenArea(int Left, int Top, int Width, int Heigh
         for (uint index = 0; EnumDisplayDevices(null, index, ref device, 0); index++)
         {
             var mode = new DeviceMode { Size = (ushort)Marshal.SizeOf<DeviceMode>() };
-            if ((device.StateFlags & 1) != 0 && EnumDisplaySettings(device.DeviceName, -1, ref mode))
+            if ((device.StateFlags & Attached) != 0 && EnumDisplaySettings(device.DeviceName, CurrentSettings, ref mode))
             {
                 screens[index] = new ScreenArea(mode.X, mode.Y, (int)mode.Width, (int)mode.Height);
             }

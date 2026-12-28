@@ -1,5 +1,5 @@
 'use strict';
-// The WebRTC half of a session. The app calls these functions and makes every permission decision.
+// The WebRTC part of a session. The C# app calls these functions and decides what is allowed.
 
 const connection = new RTCPeerConnection({
   iceServers: [{ urls: 'stun:stun.cloudflare.com:3478' }],
@@ -14,7 +14,7 @@ function useServers(iceServers) {
   connection.setConfiguration({ iceServers, bundlePolicy: 'max-bundle' });
 }
 
-// The kinds of network route each PC offered, without any address: host, srflx (direct) or relay.
+// Returns the kinds of route in a description, such as "host+srflx" or "relay", without addresses.
 function routes(description) {
   const kinds = [...(description?.sdp ?? '').matchAll(/^a=candidate:.* typ (\w+)/gm)].map(match => match[1]);
   return [...new Set(kinds)].sort().join('+') || 'none';
@@ -29,13 +29,13 @@ connection.onconnectionstatechange = () => report(connection.connectionState);
 
 function useChannel(newChannel) {
   channel = newChannel;
-  // Both ways of hearing that the other side stopped, without waiting for a network timeout.
+  // "bye" or a closed channel both mean that the other side stopped.
   channel.onclose = () => report('closed');
   channel.onmessage = event => {
     if (event.data === 'bye') {
       report('closed');
     } else if (sharedScreen && typeof event.data === 'string') {
-      // Only the sharing side listens to input. The app checks every message before using it.
+      // Only the sharing PC accepts input, and the app checks every message.
       chrome.webview.postMessage({ type: 'input', value: event.data });
     } else if (event.data === 'blocked' || event.data === 'unblocked') {
       chrome.webview.postMessage({ type: 'notice', value: event.data });
@@ -43,14 +43,14 @@ function useChannel(newChannel) {
   };
 }
 
-// Waits for the network routes, so that one signed message contains everything.
+// Waits for the network routes, because the offer and answer are each sent only once.
 function routesReady() {
   return new Promise(resolve => {
     if (connection.iceGatheringState === 'complete') return resolve();
     connection.addEventListener('icegatheringstatechange', () => {
       if (connection.iceGatheringState === 'complete') resolve();
     });
-    // A relay can take longer to answer, and without it the PCs may never connect.
+    // Normally 3 seconds is enough. A relay can need up to 5 more.
     const ready = () => !relayExpected || routes(connection.localDescription).includes('relay');
     setTimeout(() => {
       if (ready()) return resolve();
@@ -60,7 +60,7 @@ function routesReady() {
   });
 }
 
-// The PC that wants to see the other screen.
+// Called on the viewing PC.
 async function createOffer() {
   connection.addTransceiver('video', { direction: 'recvonly' });
   connection.ontrack = event => {
@@ -77,7 +77,7 @@ async function acceptAnswer(sdp) {
   await connection.setRemoteDescription({ type: 'answer', sdp });
 }
 
-// The PC that shares its screen. The app calls this only after checking the approval.
+// Called on the sharing PC, after the app has checked the approval.
 async function shareScreen(offerSdp) {
   connection.ondatachannel = event => useChannel(event.channel);
   await connection.setRemoteDescription({ type: 'offer', sdp: offerSdp });
@@ -103,13 +103,12 @@ async function shareScreen(offerSdp) {
   return connection.localDescription.sdp;
 }
 
-// Sends this PC's mouse and keyboard while the pointer or focus is on the shared picture.
 function sendInput(video) {
   const send = message => {
     if (channel.readyState === 'open') channel.send(JSON.stringify(message));
   };
 
-  // The picture keeps its shape, so there can be empty bars around it.
+  // The picture keeps its proportions, so there can be empty bars around it.
   const position = event => {
     const box = video.getBoundingClientRect();
     const scale = Math.min(box.width / video.videoWidth, box.height / video.videoHeight);
@@ -152,8 +151,8 @@ function sendInput(video) {
   });
   window.addEventListener('contextmenu', event => event.preventDefault());
 
-  // wheelDelta counts the wheel itself, 120 for each step, as Windows does. deltaY would include this PC's
-  // own scroll speed, and the other PC would then apply its speed on top.
+  // wheelDelta is 120 for each wheel step, as in Windows. deltaY already includes this PC's scroll speed,
+  // so the other PC would apply its own speed on top.
   video.addEventListener('wheel', event => {
     event.preventDefault();
     send({ t: 'wheel', x: Math.round(-event.wheelDeltaX), y: Math.round(event.wheelDeltaY) });
@@ -167,13 +166,13 @@ function sendInput(video) {
   window.addEventListener('keydown', event => { event.preventDefault(); key(event.code, true); });
   window.addEventListener('keyup', event => { event.preventDefault(); key(event.code, false); });
 
-  // The app catches keys such as Windows and PrtSc, which never reach a page, and sends text to paste.
+  // Keys from KeyboardCapture and text to paste.
   chrome.webview.addEventListener('message', event => {
     const { text, code, down } = event.data;
     if (text) send({ t: 'text', v: text }); else key(code, down);
   });
 
-  // Without this, Alt+Tab here would leave Alt pressed on the other PC.
+  // Alt+Tab would otherwise leave Alt pressed on the other PC.
   window.addEventListener('blur', () => {
     keys.forEach(code => send({ t: 'key', c: code, d: false }));
     keys.clear();
@@ -185,7 +184,7 @@ function tell(notice) {
 }
 
 async function stop() {
-  // The capture ends first. Then the other side gets a moment to hear the goodbye.
+  // Stop capturing first, then give "bye" time to arrive.
   sharedScreen?.getTracks().forEach(track => track.stop());
   if (channel?.readyState === 'open') {
     channel.send('bye');

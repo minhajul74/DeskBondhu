@@ -2,7 +2,7 @@ using System.Diagnostics.CodeAnalysis;
 
 namespace RemoteSoft.Core;
 
-// A 9-digit device address. It identifies a PC; it is not a secret and grants no access.
+// Identifies a PC. It is not a secret and gives no access.
 public sealed record DeviceAddress
 {
     private const int Length = 9;

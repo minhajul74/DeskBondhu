@@ -12,10 +12,9 @@ public static class AppFolder
 
     public static string[] SessionFolders() => Directory.GetDirectories(Path.GetTempPath(), $"{FolderName}-session-*");
 
-    // Names the lock that keeps a second copy from starting for the same Windows user.
     public static string InstanceName => $"Local\\{FolderName}-running";
 
-    // Debug builds can run a second, separate copy on one PC to test with two accounts.
+    // Debug builds can use a separate profile, to test two accounts on one PC.
     private static string FolderName
     {
         get

@@ -4,10 +4,10 @@ using RemoteSoft.Core;
 
 namespace RemoteSoft.App;
 
-// Asks the person at this PC for permission. Closing it any way other than Accept is not consent.
+// Asks the person at this PC for permission. Only the Accept button counts as a yes.
 public partial class RequestDialog : Window
 {
-    // Ignores a click or key press that was meant for another window when this one appeared.
+    // Prevents accepting by accident when the dialog appears during a click or key press.
     private static readonly TimeSpan AcceptDelay = TimeSpan.FromSeconds(1);
 
     private readonly DispatcherTimer _timer = new() { Interval = TimeSpan.FromMilliseconds(250) };
