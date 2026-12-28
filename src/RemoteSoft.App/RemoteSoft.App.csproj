@@ -18,7 +18,7 @@
     <OutputType>WinExe</OutputType>
     <AssemblyName>RemoteSoft</AssemblyName>
     <RootNamespace>RemoteSoft.App</RootNamespace>
-    <Version>0.2.0</Version>
+    <Version>0.2.1</Version>
     <ApplicationIcon>RemoteSoft.ico</ApplicationIcon>
     <TargetFramework>net10.0-windows</TargetFramework>
     <Nullable>enable</Nullable>

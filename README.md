@@ -32,7 +32,7 @@ Unzip the file and start `RemoteSoft.exe`. Nothing is installed. If Windows show
 - **Stop sharing** on the red tab ends the session at once.
 - The screen, mouse and keyboard data is encrypted and never goes through the database.
 - Text copied on your PC can be pasted on the other PC. Files and pictures cannot.
-- Each user can control other PCs for two hours a day. Sharing your own screen does not use this time.
+- Each user can control other PCs for two hours a day, with a countdown during the session. Sharing your own screen does not use this time.
 - There are no ads, and no file transfer, chat or recording.
 
 ## How it is built
@@ -92,11 +92,11 @@ The person at that PC still has to answer Windows' own permission (UAC) prompts.
 
 ## Status
 
-Early version. These parts were tested between two separate PCs with the live Supabase project: connecting, mouse and keyboard, pasting text, installing a program with **Allow installs on this PC**, and counting the daily time.
+Early version. These parts were tested between two separate PCs with the live Supabase project: connecting, mouse and keyboard, pasting text, installing a program with **Allow installs on this PC**, and the daily limit, including the countdown and the refusal of new requests once the time is used up.
 
 **Not yet tested:**
 
-- the end of a session after two hours, and the relay stop at 800 GB, on the live service (both were tested on one PC with stand-ins)
+- the relay stop at 800 GB on the live service (it was tested on one PC with stand-ins)
 - Windows 10
 
 ## Setup for developers

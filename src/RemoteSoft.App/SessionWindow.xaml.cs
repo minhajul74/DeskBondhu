@@ -33,6 +33,7 @@ public partial class SessionWindow : Window
     private readonly CancellationTokenSource _closed = new();
     private readonly TaskCompletionSource _connected = new();
     private readonly DispatcherTimer _promptTimer = new() { Interval = TimeSpan.FromMilliseconds(500) };
+    private readonly DispatcherTimer _countdown = new() { Interval = TimeSpan.FromSeconds(1) };
     private readonly CopiedText _copied = new();
     private readonly Stopwatch _sinceCount = new();
     private InputPlayer? _input;
@@ -62,6 +63,7 @@ public partial class SessionWindow : Window
         }
 
         HeaderText.Text = $"Connecting to {context.OtherName}…";
+        _countdown.Tick += (_, _) => ShowTimeLeft();
         Rtc.StateChanged += OnStateChanged;
         Rtc.ScreenChosen += label => _input = ScreenArea.FromCaptureLabel(label) is { } screen ? new InputPlayer(screen) : null;
         Rtc.InputReceived += OnInput;
@@ -204,13 +206,19 @@ public partial class SessionWindow : Window
 
     private TimeSpan TimeLeft => _allowed - _sinceCount.Elapsed;
 
-    private string ControllingText => TimeLeft > WarningTime
-        ? $"Controlling {_context.OtherName}"
-        : $"Controlling {_context.OtherName}. {Math.Max(1, Math.Ceiling(TimeLeft.TotalMinutes))} min left today.";
+    private string ControllingText => $"Controlling {_context.OtherName}";
 
     private string LimitText => _approval is null
         ? SessionClient.DailyLimitMessage
         : $"{_context.OtherName} has used up today's 2 hours.";
+
+    private void ShowTimeLeft()
+    {
+        var left = TimeSpan.FromSeconds(Math.Max(0, Math.Ceiling(TimeLeft.TotalSeconds)));
+        TimeText.Text = "Time left today: " + left.ToString(@"h\:mm\:ss");
+        TimeText.Background = TimeLeft < WarningTime ? (Brush)FindResource("DangerBrush") : null;
+        TimeText.Visibility = Visibility.Visible;
+    }
 
     // Runs on both PCs, so a changed app on one side cannot make the session longer.
     private async Task WatchDailyLimitAsync()
@@ -220,7 +228,6 @@ public partial class SessionWindow : Window
         {
             while (!_ending)
             {
-                var before = ControllingText;
                 try
                 {
                     _allowed = await _context.Client.CountTimeAsync(
@@ -238,9 +245,10 @@ public partial class SessionWindow : Window
                     return;
                 }
 
-                if (_approval is null && HeaderText.Text == before)
+                if (_approval is null)
                 {
-                    HeaderText.Text = ControllingText;
+                    ShowTimeLeft();
+                    _countdown.Start();
                 }
 
                 await Task.Delay(TimeLeft < CountInterval ? TimeLeft : CountInterval, _closed.Token);
@@ -283,6 +291,7 @@ public partial class SessionWindow : Window
         _input?.Dispose();
         _keyboard?.Dispose();
         _promptTimer.Stop();
+        _countdown.Stop();
         WriteLog();
         if (_connected.Task.IsCompleted)
         {
