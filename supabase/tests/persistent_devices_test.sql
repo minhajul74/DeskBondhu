@@ -12,6 +12,10 @@ EXCEPTION WHEN OTHERS THEN
     END IF;
 END $$;
 
+-- A device from before installation ids.
+INSERT INTO public.devices (user_id, device_code, device_name)
+VALUES ('bbbbbbbb-0000-0000-0000-000000000002', '987654321', 'Old PC') ON CONFLICT (device_code) DO NOTHING;
+
 -- Without a sign-in, neither version can be called.
 SET LOCAL ROLE anon;
 SELECT pg_temp.expect_error($$SELECT public.register_device('PC', gen_random_uuid())$$, '42501');
@@ -69,7 +73,7 @@ BEGIN
     ASSERT (SELECT count(*) FROM public.devices WHERE user_id = 'aaaaaaaa-0000-0000-0000-000000000001'
         AND installation_id IS NOT NULL) = 10, 'user A stops at ten PCs';
     ASSERT (SELECT count(*) FROM public.devices WHERE device_code = '987654321' AND installation_id IS NULL) = 1,
-        'the device from before the migration is unchanged';
+        'a device without an installation id is left alone';
 END $$;
 
 ROLLBACK;

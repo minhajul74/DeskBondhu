@@ -81,3 +81,4 @@ SELECT pg_temp.expect_error('SELECT * FROM public.count_session_time(gen_random_
 SELECT pg_temp.expect_error('SELECT * FROM public.get_relay_seconds(gen_random_uuid())', '42501');
 
 ROLLBACK;
+SELECT 'all daily limit checks passed' AS result;

@@ -136,14 +136,11 @@ dotnet publish src/RemoteSoft.App -c Release -r win-x64 -p:DebugType=none -o pub
 Compress-Archive publish/release/RemoteSoft.exe publish/RemoteSoft-win-x64.zip -Force
 ```
 
-4. On GitHub, open **Releases**, choose **Draft a new release**, create a tag such as `v0.2.0`, attach the zip and publish.
+4. On GitHub, open **Releases**, choose **Draft a new release**, create a tag such as `v0.2.1`, attach the zip and publish.
 
 The exe contains your `appsettings.Local.json`, so anyone who has it can read the Project URL and publishable key. Both are meant to be public. The database rules protect the data.
 
-Friends need 64-bit Windows 10 or 11. They unzip the file and start `RemoteSoft.exe`. The app is not code-signed, so Windows may stop it:
-
-- If SmartScreen shows "Windows protected your PC", choose **More info**, then **Run anyway**.
-- On Windows 11 PCs with [Smart App Control](https://support.microsoft.com/windows/smart-app-control-faq-285ea03d-fa88-4d56-882e-6698afdb7003) turned on, Windows can block the app completely. Only signing the app would fix that.
+The app is not code-signed. On Windows 11 PCs with [Smart App Control](https://support.microsoft.com/windows/smart-app-control-faq-285ea03d-fa88-4d56-882e-6698afdb7003) turned on, Windows can block it completely. Only signing it would fix that.
 
 If RemoteSoft closes because of an unexpected error, it shows a message and writes `%LOCALAPPDATA%\RemoteSoft\error.log`.
 
