@@ -18,6 +18,12 @@ A shared PC shows a thin red line and this tab at the top of its screen:
 
 <img src="docs/images/sharing-tab.png" alt="A small red tab with a Stop sharing button" width="160">
 
+## Download
+
+**[Download RemoteSoft for Windows](https://github.com/minhajul74/RemoteSoft/releases/latest/download/RemoteSoft-win-x64.zip)** (64-bit Windows 10 or 11)
+
+Unzip the file and start `RemoteSoft.exe`. Nothing is installed. If Windows shows "Windows protected your PC", choose **More info**, then **Run anyway**. Both PCs need RemoteSoft and an account each.
+
 ## What it does
 
 - Anyone can create an account in the app with an email address and a password.
@@ -86,14 +92,11 @@ The person at that PC still has to answer Windows' own permission (UAC) prompts.
 
 ## Status
 
-Early version. Screen sharing, mouse, keyboard and Stop were tested between two app panels on one Windows 11 PC, with a stand-in for the Supabase server. Two separate PCs have also connected through a live Supabase project with the relay set up, with working mouse and keyboard. Creating an account with a new Gmail address and signing in with it also works on a live project.
-
-Version 0.2.0 adds the two-hour daily limit and the 800 GB relay limit. **These limits are not live yet:** the live database and relay function have not been updated, and version 0.2.0 needs that update to hold a session. The limits were tested on one PC with a local PostgreSQL and stand-ins for Supabase and Cloudflare.
+Early version. These parts were tested between two separate PCs with the live Supabase project: connecting, mouse and keyboard, pasting text, installing a program with **Allow installs on this PC**, and counting the daily time.
 
 **Not yet tested:**
 
-- pasting text between two separate PCs (each side was tested on one PC)
-- controlling an installer with **Allow installs on this PC**
+- the end of a session after two hours, and the relay stop at 800 GB, on the live service (both were tested on one PC with stand-ins)
 - Windows 10
 
 ## Setup for developers
