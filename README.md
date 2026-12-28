@@ -45,7 +45,7 @@ Unzip the file and start `RemoteSoft.exe`. Nothing is installed. If Windows show
 | Permission | Each request has its own signing keys. The shared PC checks the signature before it shares anything, so changing the database to "accepted" is not enough |
 | Tests | xUnit for the C# code, and SQL tests for the database functions |
 
-[docs/architecture.md](docs/architecture.md) explains the design and the security rules.
+[docs/architecture.md](docs/architecture.md) explains the design and the security rules. [CHANGELOG.md](CHANGELOG.md) lists what changed in each version.
 
 ## Your account
 
