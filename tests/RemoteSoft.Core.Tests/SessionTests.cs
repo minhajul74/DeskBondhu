@@ -84,14 +84,43 @@ public sealed class SessionTests : IDisposable
     }
 
     [Fact]
+    public async Task CountTime_reports_the_time_left()
+    {
+        var server = new FakeServer();
+        server.Reply(HttpStatusCode.OK, """[{"seconds_left":90}]""");
+
+        Assert.Equal(TimeSpan.FromSeconds(90), await Client(server).CountTimeAsync("token", _request, ended: true));
+
+        var sent = Assert.Single(server.Requests);
+        Assert.EndsWith("/rest/v1/rpc/count_session_time", sent.Url);
+        Assert.Contains("\"p_ended\":true", sent.Body);
+    }
+
+    [Theory]
+    [InlineData(HttpStatusCode.OK, "[]", ServiceError.Unavailable)]
+    [InlineData(HttpStatusCode.OK, "{}", ServiceError.Unavailable)]
+    [InlineData(HttpStatusCode.BadRequest, "{\"code\":\"RS005\"}", ServiceError.Rejected)]
+    public async Task CountTime_tells_a_closed_session_from_a_service_problem(
+        HttpStatusCode status, string body, ServiceError expected)
+    {
+        var server = new FakeServer();
+        server.Reply(status, body);
+
+        var error = await Assert.ThrowsAsync<ServiceException>(
+            () => Client(server).CountTimeAsync("token", _request, ended: false));
+
+        Assert.Equal(expected, error.Error);
+    }
+
+    [Fact]
     public async Task Relay_servers_are_requested_for_one_session_and_passed_on()
     {
         var server = new FakeServer();
         server.Reply(HttpStatusCode.OK, """{"iceServers":[{"urls":["turn:relay.example:3478"],"username":"u","credential":"p"}]}""");
 
-        var servers = await Client(server).GetIceServersAsync("token", _request);
+        var relay = await Client(server).GetRelayAsync("token", _request);
 
-        Assert.Equal("""[{"urls":["turn:relay.example:3478"],"username":"u","credential":"p"}]""", servers);
+        Assert.Equal("""[{"urls":["turn:relay.example:3478"],"username":"u","credential":"p"}]""", relay.Servers);
         var sent = Assert.Single(server.Requests);
         Assert.EndsWith("/functions/v1/ice-servers", sent.Url);
         Assert.Equal("Bearer token", sent.Authorization);
@@ -110,7 +139,16 @@ public sealed class SessionTests : IDisposable
     {
         var server = new FakeServer();
         server.Reply(status, body);
-        Assert.Null(await Client(server).GetIceServersAsync("token", _request));
+        Assert.Equal(new Relay(null), await Client(server).GetRelayAsync("token", _request));
+    }
+
+    [Fact]
+    public async Task A_reached_monthly_limit_is_passed_on()
+    {
+        var server = new FakeServer();
+        server.Reply(HttpStatusCode.OK, """{"iceServers":[],"limit_reached":true}""");
+
+        Assert.Equal(new Relay(null, LimitReached: true), await Client(server).GetRelayAsync("token", _request));
     }
 
     private static SessionClient Client(FakeServer server) => new(new SupabaseHttp(

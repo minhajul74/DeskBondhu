@@ -3,6 +3,7 @@ using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using System.Text.Json;
 using RemoteSoft.Core.Auth;
+using RemoteSoft.Core.Sessions;
 
 namespace RemoteSoft.Core;
 
@@ -83,6 +84,7 @@ public sealed class SupabaseHttp(HttpClient http, SupabaseOptions options)
             "RS003" => "That address belongs to your own account. Ask someone with a different account.",
             "RS004" => "This request is no longer open.",
             "RS005" => "This session is no longer open. Send a new request.",
+            "RS006" => SessionClient.DailyLimitMessage,
             "PGRST202" => "The RemoteSoft service has not been updated for this version of the app.",
             _ => $"The request was refused (HTTP {(int)status}).",
         });

@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.IO;
 using System.Windows;
 using System.Windows.Automation;
@@ -24,6 +25,8 @@ public partial class SessionWindow : Window
 {
     private static readonly TimeSpan SetupTimeout = TimeSpan.FromSeconds(60);
     private static readonly TimeSpan LostTimeout = TimeSpan.FromSeconds(10);
+    private static readonly TimeSpan CountInterval = TimeSpan.FromSeconds(30);
+    private static readonly TimeSpan WarningTime = TimeSpan.FromMinutes(5);
 
     private readonly SessionContext _context;
     private readonly ControlApproval? _approval;
@@ -33,6 +36,9 @@ public partial class SessionWindow : Window
     private InputPlayer? _input;
     private KeyboardCapture? _keyboard;
     private readonly CopiedText _copied = new();
+    private readonly Stopwatch _sinceCount = new();
+    private TimeSpan _allowed = SessionClient.DailyLimit;
+    private bool _relayLimitReached;
     private int _stateVersion;
     private bool _ending;
     private bool _readyToClose;
@@ -181,7 +187,7 @@ public partial class SessionWindow : Window
                 return;
             }
 
-            HeaderText.Text = $"Controlling {_context.OtherName}";
+            HeaderText.Text = ControllingText;
             Rtc.SendText(text);
         }
 
@@ -195,7 +201,74 @@ public partial class SessionWindow : Window
         {
             HeaderText.Text = notice == "blocked"
                 ? $"Windows is asking for permission on {_context.OtherName}. The person there must answer. The picture waits."
-                : $"Controlling {_context.OtherName}";
+                : ControllingText;
+        }
+    }
+
+    private TimeSpan TimeLeft => _allowed - _sinceCount.Elapsed;
+
+    private string ControllingText => TimeLeft > WarningTime
+        ? $"Controlling {_context.OtherName}"
+        : $"Controlling {_context.OtherName}. {Math.Max(1, Math.Ceiling(TimeLeft.TotalMinutes))} min left today.";
+
+    private string LimitText => _approval is null
+        ? SessionClient.DailyLimitMessage
+        : $"{_context.OtherName} has used up today's 2 hours.";
+
+    // Runs on both PCs, so a changed app on one side cannot make the session longer.
+    private async Task WatchDailyLimitAsync()
+    {
+        _sinceCount.Start();
+        try
+        {
+            while (!_ending)
+            {
+                var before = ControllingText;
+                try
+                {
+                    var left = await _context.Client.CountTimeAsync(
+                        await TokenAsync(_closed.Token), _context.RequestId, ended: false, _closed.Token);
+                    _allowed = left;
+                    _sinceCount.Restart();
+                }
+                catch (ServiceException ex) when (ex.Error == ServiceError.Unavailable)
+                {
+                    // Without the service, the time from the last answer keeps running down.
+                }
+
+                if (TimeLeft <= TimeSpan.Zero)
+                {
+                    End(LimitText);
+                    return;
+                }
+
+                if (_approval is null && HeaderText.Text == before)
+                {
+                    HeaderText.Text = ControllingText;
+                }
+
+                await Task.Delay(TimeLeft < CountInterval ? TimeLeft : CountInterval, _closed.Token);
+            }
+        }
+        catch (OperationCanceledException)
+        {
+        }
+        catch (ServiceException ex)
+        {
+            End(ex.Message);
+        }
+    }
+
+    private async Task CountLastTimeAsync()
+    {
+        try
+        {
+            using var limit = new CancellationTokenSource(TimeSpan.FromSeconds(5));
+            await _context.Client.CountTimeAsync(await TokenAsync(limit.Token), _context.RequestId, ended: true, limit.Token);
+        }
+        catch (Exception ex) when (ex is ServiceException or OperationCanceledException)
+        {
+            // The other PC reports the end as well.
         }
     }
 
@@ -215,6 +288,11 @@ public partial class SessionWindow : Window
         _keyboard?.Dispose();
         _promptTimer.Stop();
         WriteLog();
+        if (_connected.Task.IsCompleted)
+        {
+            _ = CountLastTimeAsync();
+        }
+
         await Rtc.StopAsync();
         _readyToClose = true;
 
@@ -310,7 +388,9 @@ public partial class SessionWindow : Window
 
     private async Task UseRelayAsync(CancellationToken ct)
     {
-        if (await _context.Client.GetIceServersAsync(await TokenAsync(ct), _context.RequestId, ct) is { } servers)
+        var relay = await _context.Client.GetRelayAsync(await TokenAsync(ct), _context.RequestId, ct);
+        _relayLimitReached = relay.LimitReached;
+        if (relay.Servers is { } servers)
         {
             await Rtc.UseServersAsync(servers);
         }
@@ -321,6 +401,9 @@ public partial class SessionWindow : Window
             ? "The other PC did not answer in time. Send a new request."
         : Rtc.Routes.Contains("relay", StringComparison.Ordinal)
             ? $"The PCs could not connect, even through the relay. ({Rtc.Routes})"
+        : _relayLimitReached
+            ? "RemoteSoft's relay has reached its monthly limit, and these two networks need it. "
+                + "Please tell the person who gave you RemoteSoft. It works again next month."
             : $"These two networks do not allow a direct connection, and no relay was available. ({Rtc.Routes})";
 
     private void WriteLog()
@@ -348,10 +431,14 @@ public partial class SessionWindow : Window
         switch (state)
         {
             case "connected":
-                _connected.TrySetResult();
+                if (_connected.TrySetResult())
+                {
+                    _ = WatchDailyLimitAsync();
+                }
+
                 if (_approval is null)
                 {
-                    HeaderText.Text = $"Controlling {_context.OtherName}";
+                    HeaderText.Text = ControllingText;
                     Rtc.FocusPage();
                     _keyboard ??= new KeyboardCapture(this, SendKey);
                 }
@@ -363,7 +450,8 @@ public partial class SessionWindow : Window
 
                 break;
             case "closed":
-                End($"{_context.OtherName} ended the session.");
+                // The other PC may notice the limit a moment earlier.
+                End(TimeLeft < TimeSpan.FromSeconds(3) ? LimitText : $"{_context.OtherName} ended the session.");
                 break;
             case "failed":
                 End(_connected.Task.IsCompleted ? "The connection was lost." : ConnectionProblem());

@@ -44,6 +44,7 @@ Text copied on the controlling PC is sent only when the person presses Ctrl+V or
 - An `accepted` status in the database allows nothing by itself. `ControlApproval` on the receiving PC must agree. It works once, for one request, for 60 seconds, and is lost when the app closes.
 - Input is played only on the PC that accepted, only during a connected session. Every message is checked and unknown ones are dropped. Ending the session releases all held keys and buttons.
 - The offer and answer contain the WebRTC certificate fingerprints. Signing them ties the encrypted connection to the two apps that made and accepted the request, so changed connection details are refused.
+- Both apps report a running session to the database every 30 seconds, and each app ends it when the two hours of the person in control are used up. A changed app on one side cannot make it longer. Two changed apps, or a second account, can.
 - Email addresses are not confirmed, so the address in a request does not prove who is asking. The request dialog says so.
 - Limit of this design: each app learns the other's public key through Supabase. Someone who controls the Supabase project could swap the keys while a request is being made.
 - The app uses only the Supabase publishable key. Service-role keys never belong in the app or repository.

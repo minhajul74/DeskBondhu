@@ -26,6 +26,7 @@ While a PC is shared, this tab stays at the top of its screen, under a thin red 
 - **Stop sharing** on the red tab ends the session at once.
 - Screen, mouse and keyboard travel encrypted between the two PCs, not through the database.
 - Text copied on your PC can be pasted on the other PC. Files and pictures cannot.
+- Each user can control other PCs for two hours a day. Sharing your own screen does not use this time.
 - No ads, waiting time, file transfer, chat or recording.
 
 ## How it is built
@@ -87,6 +88,8 @@ Windows' own permission (UAC) prompts still have to be answered by the person at
 
 Early version. Screen sharing, mouse, keyboard and Stop were tested between two app panels on one Windows 11 PC, with a stand-in for the Supabase server. Two separate PCs have also connected through a live Supabase project with the relay set up, with working mouse and keyboard. Creating an account with a new Gmail address and signing in with it also works on a live project.
 
+Version 0.2.0 adds the two-hour daily limit and the 800 GB relay limit. **These limits are not live yet:** the live database and relay function have not been updated, and version 0.2.0 needs that update to hold a session. The limits were tested on one PC with a local PostgreSQL and stand-ins for Supabase and Cloudflare.
+
 **Not yet tested:**
 
 - pasting text between two separate PCs (each side was tested on one PC)
@@ -147,11 +150,14 @@ RemoteSoft first looks for a direct route between the PCs. Many networks block t
 
 To set up the relay:
 
-1. Create a TURN key on the [Cloudflare TURN page](https://dash.cloudflare.com/?to=/:account/realtime/turn). Cloudflare lists [1,000 GB a month free, then $0.05 per GB](https://developers.cloudflare.com/realtime/sfu/platform/pricing/), and may ask for a payment method. RemoteSoft sets no limit of its own, so watch the usage if you share the app widely.
+1. Create a TURN key on the [Cloudflare TURN page](https://dash.cloudflare.com/?to=/:account/realtime/turn). Cloudflare lists [1,000 GB a month free, then $0.05 per GB](https://developers.cloudflare.com/realtime/sfu/platform/pricing/), and may ask for a payment method.
 2. In the Supabase dashboard, save the key under **Edge Functions**, **Secrets**, as `CF_TURN_KEY_ID` and `CF_TURN_KEY_SECRET`. Never put them in the app or this repository.
-3. Under **Edge Functions**, deploy a function named `ice-servers` with the code in `supabase/functions/ice-servers/index.ts`. Keep **Verify JWT** on.
+3. Create a Cloudflare API token with only **Account Analytics: Read**, and save it as `CF_ANALYTICS_TOKEN`. Save your Cloudflare account ID as `CF_ACCOUNT_ID`. The function uses them to read the month's relay traffic.
+4. Under **Edge Functions**, deploy a function named `ice-servers` with the code in `supabase/functions/ice-servers/index.ts`. Keep **Verify JWT** on.
 
-The function gives relay passwords only to the two PCs of an accepted request. They expire after 12 hours, so a relayed session can last at most that long.
+The function gives relay passwords only to the two PCs of an accepted request. They expire when that day's two hours are used up.
+
+At 800 GB in a month the function stops giving out relay passwords, and the app says so when two networks need the relay. This keeps normal use inside the free 1,000 GB, but it is not a hard cap: Cloudflare has none, and a changed app could send more on passwords it already has.
 
 `%LOCALAPPDATA%\RemoteSoft\session.log` records how each session tried to connect, without names or addresses.
 
