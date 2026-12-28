@@ -26,6 +26,9 @@ public partial class RequestsPanel : UserControl
     private bool _refreshing;
     private bool _refreshAgain;
 
+    // True during a session, a request or a question.
+    public bool IsBusy => _session is not null || _dialog is not null || _sent is not null || !SendButton.IsEnabled;
+
     public RequestsPanel()
     {
         InitializeComponent();

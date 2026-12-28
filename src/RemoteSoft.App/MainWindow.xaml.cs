@@ -1,3 +1,5 @@
+using System.ComponentModel;
+using System.Diagnostics;
 using System.IO;
 using System.Net.Http;
 using System.Windows;
@@ -10,6 +12,9 @@ namespace RemoteSoft.App;
 public partial class MainWindow : Window
 {
     private const int MinimumPasswordLength = 8;
+    private readonly UpdateClient _updates = new(new HttpClient { Timeout = TimeSpan.FromSeconds(15) });
+    private readonly CancellationTokenSource _closed = new();
+    private AppUpdate? _update;
     private SessionManager? _sessions;
     private DeviceClient? _devices;
     private RegisteredDevice? _device;
@@ -30,11 +35,16 @@ public partial class MainWindow : Window
         }
 
         Loaded += Window_Loaded;
-        Closed += (_, _) => Requests.Stop();
+        Closed += (_, _) =>
+        {
+            _closed.Cancel();
+            Requests.Stop();
+        };
     }
 
     private async void Window_Loaded(object sender, RoutedEventArgs e)
     {
+        _ = LookForUpdateAsync();
         try
         {
             var configPath = Path.Combine(AppContext.BaseDirectory, "appsettings.Local.json");
@@ -61,6 +71,66 @@ public partial class MainWindow : Window
             await sessions.RestoreAsync();
             return await RegisterThisPcAsync(sessions);
         });
+    }
+
+    private async Task LookForUpdateAsync()
+    {
+        // As administrator the setup would run with rights it does not need.
+        if (Administrator.IsActive)
+        {
+            return;
+        }
+
+        var version = typeof(MainWindow).Assembly.GetName().Version!;
+        _update = await _updates.FindAsync(new Version(version.Major, version.Minor, version.Build), _closed.Token);
+        if (_update is not null)
+        {
+            UpdateText.Text = $"New version available: {_update.Version}";
+            UpdateBar.Visibility = Visibility.Visible;
+        }
+    }
+
+    private async void Update_Click(object sender, RoutedEventArgs e)
+    {
+        if (_update is null || Requests.IsBusy)
+        {
+            UpdateText.Text = "Finish your session or request first, then press Update.";
+            return;
+        }
+
+        UpdateButton.IsEnabled = false;
+        UpdateText.Text = await InstallUpdateAsync(_update);
+        UpdateButton.IsEnabled = true;
+    }
+
+    // Closes RemoteSoft when the setup has started. The setup opens the new version. Returns what to show.
+    private async Task<string> InstallUpdateAsync(AppUpdate update)
+    {
+        try
+        {
+            var folder = AppFolder.NewTemporaryFolder();
+            Directory.CreateDirectory(folder);
+            var setup = Path.Combine(folder, UpdateClient.SetupName);
+            var progress = new Progress<int>(percent => UpdateText.Text = $"Downloading the new version: {percent}%");
+            if (!await _updates.DownloadAsync(update, setup, progress, _closed.Token))
+            {
+                return "The update could not be downloaded. Try again later.";
+            }
+
+            // Someone may have connected during the download.
+            if (Requests.IsBusy)
+            {
+                return "Finish your session or request first, then press Update.";
+            }
+
+            Process.Start(new ProcessStartInfo(setup, "/SILENT /UPDATE=1"))?.Dispose();
+            Close();
+            return "Installing the new version…";
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or Win32Exception)
+        {
+            return "The update could not be started.";
+        }
     }
 
     private void Switch_Click(object sender, RoutedEventArgs e)

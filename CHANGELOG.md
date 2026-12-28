@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.2 (29 December 2026)
+
+- Windows installer with Start menu and desktop shortcuts.
+- The app shows when a new version is available and installs it when you press **Update**.
+
 ## 0.2.1 (29 December 2026)
 
 - A countdown shows how much of the day's two hours is left while you control another PC.

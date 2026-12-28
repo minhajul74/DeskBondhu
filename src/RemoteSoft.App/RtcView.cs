@@ -19,7 +19,7 @@ public sealed class RtcView : ContentControl, IDisposable
 
     private readonly WebView2 _web = new();
 
-    private readonly string _dataFolder = AppFolder.NewSessionFolder();
+    private readonly string _dataFolder = AppFolder.NewTemporaryFolder();
     private bool _captureAllowed;
     private bool _disposed;
 
@@ -159,7 +159,7 @@ public sealed class RtcView : ContentControl, IDisposable
 
     public static void DeleteOldFolders()
     {
-        foreach (var folder in AppFolder.SessionFolders())
+        foreach (var folder in AppFolder.TemporaryFolders())
         {
             DeleteFolder(folder);
         }

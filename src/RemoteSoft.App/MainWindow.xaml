@@ -6,11 +6,25 @@
         WindowStartupLocation="CenterScreen" FontSize="14"
         Background="{StaticResource PageBrush}" Foreground="{StaticResource TextBrush}">
     <Grid>
-        <Path Fill="#66BFD6FA" Stretch="Fill" VerticalAlignment="Bottom" Height="420" Data="M0,0 C30,8 55,60 62,100 L0,100 Z" HorizontalAlignment="Left" Width="260" />
-        <Path Fill="#66AFCBF8" Stretch="Fill" VerticalAlignment="Bottom" Height="300" Data="M100,0 C60,10 30,70 0,100 L100,100 Z" HorizontalAlignment="Right" Width="320" />
-        <Path Fill="#559DBEF5" Stretch="Fill" VerticalAlignment="Bottom" Height="170" Data="M100,0 C60,10 35,80 0,100 L100,100 Z" HorizontalAlignment="Right" Width="230" />
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition />
+        </Grid.RowDefinitions>
+        <Path Grid.RowSpan="2" Fill="#66BFD6FA" Stretch="Fill" VerticalAlignment="Bottom" Height="420" Data="M0,0 C30,8 55,60 62,100 L0,100 Z" HorizontalAlignment="Left" Width="260" />
+        <Path Grid.RowSpan="2" Fill="#66AFCBF8" Stretch="Fill" VerticalAlignment="Bottom" Height="300" Data="M100,0 C60,10 30,70 0,100 L100,100 Z" HorizontalAlignment="Right" Width="320" />
+        <Path Grid.RowSpan="2" Fill="#559DBEF5" Stretch="Fill" VerticalAlignment="Bottom" Height="170" Data="M100,0 C60,10 35,80 0,100 L100,100 Z" HorizontalAlignment="Right" Width="230" />
 
-        <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <Border x:Name="UpdateBar" Visibility="Collapsed" Background="White" BorderBrush="{StaticResource AccentBrush}"
+                BorderThickness="0,0,0,2" Padding="16,8">
+            <DockPanel>
+                <Button x:Name="UpdateButton" DockPanel.Dock="Right" Content="Update" Style="{StaticResource Primary}"
+                        VerticalAlignment="Center" Margin="12,0,0,0" Click="Update_Click" />
+                <TextBlock x:Name="UpdateText" TextWrapping="Wrap" VerticalAlignment="Center"
+                           AutomationProperties.LiveSetting="Polite" />
+            </DockPanel>
+        </Border>
+
+        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
             <StackPanel Width="376" VerticalAlignment="Center" Margin="0,16">
                 <Grid x:Name="SignInPanel">
                     <!-- The shadow has its own border, because an effect blurs the text inside it. -->

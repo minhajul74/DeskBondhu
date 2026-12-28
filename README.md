@@ -20,9 +20,13 @@ A shared PC shows a thin red line and this tab at the top of its screen:
 
 ## Download
 
-**[Download RemoteSoft for Windows](https://github.com/minhajul74/RemoteSoft/releases/latest/download/RemoteSoft-win-x64.zip)** (64-bit Windows 10 or 11)
+**[Download RemoteSoft for Windows](https://github.com/minhajul74/RemoteSoft/releases/latest/download/RemoteSoft-Setup.exe)** (64-bit Windows 10 or 11)
 
-Unzip the file and start `RemoteSoft.exe`. Nothing is installed. If Windows shows "Windows protected your PC", choose **More info**, then **Run anyway**. Both PCs need RemoteSoft and an account each.
+Open the file and press **Install**. After that, open RemoteSoft from its icon on the desktop or in the Start menu. No administrator password is needed. If Windows shows "Windows protected your PC", choose **More info**, then **Run anyway**. Both PCs need RemoteSoft and an account each.
+
+When a new version is out, RemoteSoft shows **New version available**. Press **Update** to install it. Your sign-in and address stay the same.
+
+To remove RemoteSoft, open Windows **Settings**, then **Apps**. Your sign-in and address stay in `%LOCALAPPDATA%\RemoteSoft` in case you install it again. Delete that folder to remove them too.
 
 ## What it does
 
@@ -39,7 +43,7 @@ Unzip the file and start `RemoteSoft.exe`. Nothing is installed. If Windows show
 
 | Part | How it works |
 | --- | --- |
-| Desktop app | WPF on .NET 10, released as one exe that needs no installation |
+| Desktop app | WPF on .NET 10, with an Inno Setup installer and updates from GitHub releases |
 | Screen and input | WebRTC through Microsoft Edge WebView2, with a Cloudflare TURN relay for networks that block direct connections |
 | Accounts and requests | Supabase Auth, PostgreSQL functions with row level security and rate limits, and Realtime notifications |
 | Permission | Each request has its own signing keys. The shared PC checks the signature before it shares anything, so changing the database to "accepted" is not enough |
@@ -124,21 +128,17 @@ $env:REMOTESOFT_PROFILE = 'second'; dotnet run --project src/RemoteSoft.App
 ## Making a release
 
 1. Raise `Version` in `src/RemoteSoft.App/RemoteSoft.App.csproj` and run `dotnet test`.
-2. Build one `RemoteSoft.exe` that runs without installing .NET:
+2. Build `RemoteSoft-Setup.exe`. It works on PCs without .NET:
 
 ```powershell
 dotnet publish src/RemoteSoft.App -c Release -r win-x64 -p:DebugType=none -o publish/release
 ```
 
-3. Zip it:
+3. On GitHub, open **Releases**, choose **Draft a new release**, create a tag with the same version, such as `v0.2.2`, attach `RemoteSoft-Setup.exe` from `publish/release` and publish.
 
-```powershell
-Compress-Archive publish/release/RemoteSoft.exe publish/RemoteSoft-win-x64.zip -Force
-```
+Installed copies look for a newer release each time they start, so keep the file name and the tag format.
 
-4. On GitHub, open **Releases**, choose **Draft a new release**, create a tag such as `v0.2.1`, attach the zip and publish.
-
-The exe contains your `appsettings.Local.json`, so anyone who has it can read the Project URL and publishable key. Both are meant to be public. The database rules protect the data.
+The setup file contains your `appsettings.Local.json`, so anyone who has it can read the Project URL and publishable key. Both are meant to be public. The database rules protect the data.
 
 The app is not code-signed. On Windows 11 PCs with [Smart App Control](https://support.microsoft.com/windows/smart-app-control-faq-285ea03d-fa88-4d56-882e-6698afdb7003) turned on, Windows can block it completely. Only signing it would fix that.
 
