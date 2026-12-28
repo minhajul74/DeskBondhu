@@ -6,10 +6,10 @@ This document explains the design. The [README](../README.md) covers setup, rele
 
 | Part | Role |
 | --- | --- |
-| `src/RemoteSoft.App` | WPF user interface, screen sharing and input handling (Windows only) |
-| `src/RemoteSoft.Core` | Supabase calls, permission checks, input parsing and updates |
-| `installer` | Inno Setup script for `RemoteSoft-Setup.exe` |
-| `tests/RemoteSoft.Core.Tests` | Unit tests |
+| `src/DeskBondhu.App` | WPF user interface, screen sharing and input handling (Windows only) |
+| `src/DeskBondhu.Core` | Supabase calls, permission checks, input parsing and updates |
+| `installer` | Inno Setup script for `DeskBondhu-Setup.exe` |
+| `tests/DeskBondhu.Core.Tests` | Unit tests |
 | `supabase/migrations` | Database schema |
 | `supabase/functions` | Edge Function for the relay |
 | `supabase/tests` | Database tests for a local PostgreSQL |
@@ -52,5 +52,5 @@ Text copied on the controlling PC is sent only when the person presses Ctrl+V or
 - The app uses only the Supabase publishable key. Service-role keys never belong in the app or repository.
 - Updates come only from this repository's GitHub releases over HTTPS. The app compares the file with the SHA-256 that GitHub lists for it, and runs it only after the person presses **Update** and never during a session. Someone who controls the GitHub account could still publish a harmful update.
 - There is no unattended access.
-- RemoteSoft runs without administrator rights unless the person at that PC restarts it with **Allow installs on this PC**. Windows asks them first, and the permission dialog shows a warning. UAC prompts stay on Windows' protected desktop, which RemoteSoft can neither show nor control.
-- The viewer catches keys only while its window is in front, only during a session, and stores nothing. Input played by RemoteSoft is marked, so it is never caught and sent back.
+- DeskBondhu runs without administrator rights unless the person at that PC restarts it with **Allow installs on this PC**. Windows asks them first, and the permission dialog shows a warning. UAC prompts stay on Windows' protected desktop, which DeskBondhu can neither show nor control.
+- The viewer catches keys only while its window is in front, only during a session, and stores nothing. Input played by DeskBondhu is marked, so it is never caught and sent back.

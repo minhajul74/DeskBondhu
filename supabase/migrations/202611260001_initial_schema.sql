@@ -1,4 +1,4 @@
--- RemoteSoft initial schema for a NEW Supabase project.
+-- DeskBondhu initial schema for a NEW Supabase project.
 -- Do NOT run against an existing project with these objects.
 -- Supabase Auth (auth.users) must already exist.
 

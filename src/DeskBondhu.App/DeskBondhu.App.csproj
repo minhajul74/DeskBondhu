@@ -1,0 +1,47 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <ProjectReference Include="..\DeskBondhu.Core\DeskBondhu.Core.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.4443.33" />
+    <PackageReference Include="Tools.InnoSetup" Version="7.1.1" GeneratePathProperty="true" ExcludeAssets="all" PrivateAssets="all" />
+    <Resource Include="DeskBondhu.ico" />
+    <Content Include="web\**" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Update="appsettings.Local.json" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <AssemblyName>DeskBondhu</AssemblyName>
+    <RootNamespace>DeskBondhu.App</RootNamespace>
+    <Version>0.3.0</Version>
+    <ApplicationIcon>DeskBondhu.ico</ApplicationIcon>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <UseWPF>true</UseWPF>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+  </PropertyGroup>
+
+  <!-- A release is one exe that contains .NET, the web page and the settings. -->
+  <PropertyGroup Condition="'$(RuntimeIdentifier)' != ''">
+    <SelfContained>true</SelfContained>
+    <PublishSingleFile>true</PublishSingleFile>
+    <IncludeAllContentForSelfExtract>true</IncludeAllContentForSelfExtract>
+    <EnableCompressionInSingleFile>true</EnableCompressionInSingleFile>
+  </PropertyGroup>
+
+  <!-- Also builds DeskBondhu-Setup.exe next to it. -->
+  <Target Name="BuildInstaller" AfterTargets="Publish" Condition="'$(PublishSingleFile)' == 'true'">
+    <PropertyGroup>
+      <PublishFolder>$([System.IO.Path]::GetFullPath('$(PublishDir)').TrimEnd('\'))</PublishFolder>
+    </PropertyGroup>
+    <Exec Command="&quot;$(PkgTools_InnoSetup)\tools\ISCC.exe&quot; /Qp &quot;/DAppExe=$(PublishFolder)\DeskBondhu.exe&quot; &quot;/O$(PublishFolder)&quot; &quot;$(MSBuildProjectDirectory)\..\..\installer\DeskBondhu.iss&quot;" />
+  </Target>
+
+</Project>

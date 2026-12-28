@@ -1,6 +1,6 @@
-# RemoteSoft
+# DeskBondhu
 
-A free remote desktop app for Windows 10 and 11. You can see and control a friend's PC after they accept your request.
+A free remote desktop app for Windows 10 and 11. You can see and control a friend's PC after they accept your request. Until version 0.2.2 it was called RemoteSoft.
 
 **C#, .NET 10, WPF, WebRTC, Supabase (PostgreSQL, Auth, Realtime, Edge Functions)**
 
@@ -20,13 +20,13 @@ A shared PC shows a thin red line and this tab at the top of its screen:
 
 ## Download
 
-**[Download RemoteSoft for Windows](https://github.com/minhajul74/RemoteSoft/releases/latest/download/RemoteSoft-Setup.exe)** (64-bit Windows 10 or 11)
+**[Download DeskBondhu for Windows](https://github.com/minhajul74/DeskBondhu/releases/latest/download/DeskBondhu-Setup.exe)** (64-bit Windows 10 or 11)
 
-Open the file and press **Install**. After that, open RemoteSoft from its icon on the desktop or in the Start menu. No administrator password is needed. If Windows shows "Windows protected your PC", choose **More info**, then **Run anyway**. Both PCs need RemoteSoft and an account each.
+Open the file and press **Install**. After that, open DeskBondhu from its icon on the desktop or in the Start menu. No administrator password is needed. If Windows shows "Windows protected your PC", choose **More info**, then **Run anyway**. Both PCs need DeskBondhu and an account each.
 
-When a new version is out, RemoteSoft shows **New version available**. Press **Update** to install it. Your sign-in and address stay the same.
+When a new version is out, DeskBondhu shows **New version available**. Press **Update** to install it. Your sign-in and address stay the same.
 
-To remove RemoteSoft, open Windows **Settings**, then **Apps**. Your sign-in and address stay in `%LOCALAPPDATA%\RemoteSoft` in case you install it again. Delete that folder to remove them too.
+To remove DeskBondhu, open Windows **Settings**, then **Apps**. Your sign-in and address stay in `%LOCALAPPDATA%\DeskBondhu` in case you install it again. Delete that folder to remove them too.
 
 ## What it does
 
@@ -55,7 +55,7 @@ To remove RemoteSoft, open Windows **Settings**, then **Apps**. Your sign-in and
 
 **Create an account**
 
-1. Start RemoteSoft and press **Create account** at the bottom of the sign-in page.
+1. Start DeskBondhu and press **Create account** at the bottom of the sign-in page.
 2. Type your email address, a password of at least 8 characters, and the same password again.
 3. Press **Create Account**. You are signed in at once, and the app shows this PC's 9-digit address.
 
@@ -63,23 +63,23 @@ Each email address can have one account. No confirmation email is sent.
 
 **Sign in**
 
-Type the same email address and password and press **Sign In**. RemoteSoft keeps you signed in on that PC until you press **Sign out**. The eye button shows the password you typed.
+Type the same email address and password and press **Sign In**. DeskBondhu keeps you signed in on that PC until you press **Sign out**. The eye button shows the password you typed.
 
 **Forgot password?**
 
 Passwords cannot be reset. The link shows a note that asks you to create a new account with another Gmail address. The new account gets a new 9-digit address, so share that one with your friends.
 
-RemoteSoft does not check who owns an email address. Before you accept a request, make sure it comes from the person you expect.
+DeskBondhu does not check who owns an email address. Before you accept a request, make sure it comes from the person you expect.
 
 ## Using it
 
-1. Both people start RemoteSoft and sign in.
+1. Both people start DeskBondhu and sign in.
 2. The person who needs help reads out the address shown in the app.
 3. The helper types it under **Control another PC** and presses **Connect**.
 4. The other person presses **Accept**.
 5. Either person can end the session with **Stop sharing** or **Disconnect**.
 
-RemoteSoft must be open on both PCs.
+DeskBondhu must be open on both PCs.
 
 While the viewing window is in front, all keys go to the other PC, including PrtSc, the Windows key and Alt+Tab. To type on your own PC again, minimize the viewer with the mouse or click another window. Ctrl+Alt+Del and Windows+L always stay on your PC.
 
@@ -87,10 +87,10 @@ To paste text from your PC, copy it, click the shared picture and press Ctrl+V. 
 
 ### Installing programs on the other PC
 
-Installers can only be controlled when RemoteSoft runs as administrator on that PC. The person there can allow this:
+Installers can only be controlled when DeskBondhu runs as administrator on that PC. The person there can allow this:
 
-1. Before the session, they press **Allow installs on this PC** in RemoteSoft and answer Windows' question with **Yes**.
-2. RemoteSoft restarts as administrator until it is closed. The request dialog then warns that the other person can install programs and change Windows settings.
+1. Before the session, they press **Allow installs on this PC** in DeskBondhu and answer Windows' question with **Yes**.
+2. DeskBondhu restarts as administrator until it is closed. The request dialog then warns that the other person can install programs and change Windows settings.
 
 The person at that PC still has to answer Windows' own permission (UAC) prompts. Until then the picture stops and the viewer shows a message.
 
@@ -108,33 +108,33 @@ Early version. These parts were tested between two separate PCs with the live Su
 You need Windows, the [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0), a free [Supabase](https://supabase.com) project, and the [WebView2 Runtime](https://developer.microsoft.com/microsoft-edge/webview2/) (already part of Windows 11).
 
 1. In the Supabase SQL Editor, run each file in `supabase/migrations` once, in order of file name.
-2. Copy `src/RemoteSoft.App/appsettings.example.json` to `appsettings.Local.json` in the same folder. Fill in the Project URL and the **publishable** key. Git ignores this file. Never use a secret or service-role key; the app refuses them.
+2. Copy `src/DeskBondhu.App/appsettings.example.json` to `appsettings.Local.json` in the same folder. Fill in the Project URL and the **publishable** key. Git ignores this file. Never use a secret or service-role key; the app refuses them.
 3. In the Supabase dashboard, open **Authentication**, then **Sign In / Providers**, then **Email**, and turn **Confirm email** off.
 4. Run:
 
 ```powershell
 dotnet test
-dotnet run --project src/RemoteSoft.App
+dotnet run --project src/DeskBondhu.App
 ```
 
 To test with two accounts on one PC, start a second debug copy with its own sign-in and address:
 
 ```powershell
-$env:REMOTESOFT_PROFILE = 'second'; dotnet run --project src/RemoteSoft.App
+$env:DESKBONDHU_PROFILE = 'second'; dotnet run --project src/DeskBondhu.App
 ```
 
 `supabase/tests` holds the database checks. Run them only on a throwaway local PostgreSQL, never on the live project.
 
 ## Making a release
 
-1. Raise `Version` in `src/RemoteSoft.App/RemoteSoft.App.csproj` and run `dotnet test`.
-2. Build `RemoteSoft-Setup.exe`. It works on PCs without .NET:
+1. Raise `Version` in `src/DeskBondhu.App/DeskBondhu.App.csproj` and run `dotnet test`.
+2. Build `DeskBondhu-Setup.exe`. It works on PCs without .NET:
 
 ```powershell
-dotnet publish src/RemoteSoft.App -c Release -r win-x64 -p:DebugType=none -o publish/release
+dotnet publish src/DeskBondhu.App -c Release -r win-x64 -p:DebugType=none -o publish/release
 ```
 
-3. On GitHub, open **Releases**, choose **Draft a new release**, create a tag with the same version, such as `v0.2.2`, attach `RemoteSoft-Setup.exe` from `publish/release` and publish.
+3. On GitHub, open **Releases**, choose **Draft a new release**, create a tag with the same version, such as `v0.3.0`, attach `DeskBondhu-Setup.exe` from `publish/release` and publish.
 
 Installed copies look for a newer release each time they start, so keep the file name and the tag format.
 
@@ -142,11 +142,11 @@ The setup file contains your `appsettings.Local.json`, so anyone who has it can 
 
 The app is not code-signed. On Windows 11 PCs with [Smart App Control](https://support.microsoft.com/windows/smart-app-control-faq-285ea03d-fa88-4d56-882e-6698afdb7003) turned on, Windows can block it completely. Only signing it would fix that.
 
-If RemoteSoft closes because of an unexpected error, it shows a message and writes `%LOCALAPPDATA%\RemoteSoft\error.log`.
+If DeskBondhu closes because of an unexpected error, it shows a message and writes `%LOCALAPPDATA%\DeskBondhu\error.log`.
 
 ## Connections and the relay
 
-RemoteSoft first tries a direct connection. Some networks block this, such as mobile networks and office firewalls. A relay (TURN) server then passes the encrypted traffic on without being able to read it. Without a relay, those sessions end with an error message.
+DeskBondhu first tries a direct connection. Some networks block this, such as mobile networks and office firewalls. A relay (TURN) server then passes the encrypted traffic on without being able to read it. Without a relay, those sessions end with an error message.
 
 To set up the relay:
 
@@ -159,7 +159,7 @@ The function gives relay passwords only to the two PCs of an accepted request. T
 
 After 800 GB in a month the function gives out no more relay passwords, to stay inside the free 1,000 GB. This is not a hard limit, because passwords that were already given out keep working until they expire.
 
-`%LOCALAPPDATA%\RemoteSoft\session.log` records how each session tried to connect, without names or addresses.
+`%LOCALAPPDATA%\DeskBondhu\session.log` records how each session tried to connect, without names or addresses.
 
 On a PC with several screens, only the main one is shared.
 

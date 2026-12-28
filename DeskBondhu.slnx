@@ -1,0 +1,9 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/DeskBondhu.App/DeskBondhu.App.csproj" />
+    <Project Path="src/DeskBondhu.Core/DeskBondhu.Core.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/DeskBondhu.Core.Tests/DeskBondhu.Core.Tests.csproj" />
+  </Folder>
+</Solution>

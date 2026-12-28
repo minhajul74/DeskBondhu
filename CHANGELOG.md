@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.0 (29 December 2026)
+
+- The app has a new name: DeskBondhu. Until version 0.2.2 it was called RemoteSoft.
+- Installing it replaces RemoteSoft and keeps your sign-in and address.
+
 ## 0.2.2 (29 December 2026)
 
 - Windows installer with Start menu and desktop shortcuts.

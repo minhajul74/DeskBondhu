@@ -481,7 +481,7 @@ $RECYCLE.BIN/
 # Vim temporary swap files
 *.swp
 
-# RemoteSoft: local settings
+# DeskBondhu: local settings
 appsettings.Local.json
 .env
 .env.*
