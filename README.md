@@ -79,7 +79,7 @@ DeskBondhu does not check who owns an email address. Before you accept a request
 4. The other person presses **Accept**.
 5. Either person can end the session with **Stop sharing** or **Disconnect**.
 
-DeskBondhu must be open on both PCs.
+DeskBondhu must be open on both PCs. On a PC with several screens, only the main one is shared.
 
 While the viewing window is in front, all keys go to the other PC, including PrtSc, the Windows key and Alt+Tab. To type on your own PC again, minimize the viewer with the mouse or click another window. Ctrl+Alt+Del and Windows+L always stay on your PC.
 
@@ -96,12 +96,9 @@ The person at that PC still has to answer Windows' own permission (UAC) prompts.
 
 ## Status
 
-Early version. These parts were tested between two separate PCs with the live Supabase project: connecting, mouse and keyboard, pasting text, installing a program with **Allow installs on this PC**, and the daily limit, including the countdown and the refusal of new requests once the time is used up.
+Early version, tested on Windows 10 and 11. These parts were tested between two separate PCs with the live Supabase project: connecting, mouse and keyboard, pasting text, installing a program with **Allow installs on this PC**, and the daily limit.
 
-**Not yet tested:**
-
-- the relay stop at 800 GB on the live service (it was tested on one PC with stand-ins)
-- Windows 10
+The relay stop at 800 GB has not been tested on the live service, only on one PC with stand-ins.
 
 ## Setup for developers
 
@@ -160,8 +157,6 @@ The function gives relay passwords only to the two PCs of an accepted request. T
 After 800 GB in a month the function gives out no more relay passwords, to stay inside the free 1,000 GB. This is not a hard limit, because passwords that were already given out keep working until they expire.
 
 `%LOCALAPPDATA%\DeskBondhu\session.log` records how each session tried to connect, without names or addresses.
-
-On a PC with several screens, only the main one is shared.
 
 ## Free hosting limits
 
