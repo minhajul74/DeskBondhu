@@ -22,7 +22,7 @@ A shared PC shows a thin red line and this tab at the top of its screen:
 
 **[Download DeskBondhu for Windows](https://github.com/minhajul74/DeskBondhu/releases/latest/download/DeskBondhu-Setup.exe)** (64-bit Windows 10 or 11)
 
-Open the file and press **Install**. After that, open DeskBondhu from its icon on the desktop or in the Start menu. No administrator password is needed. If Windows shows "Windows protected your PC", choose **More info**, then **Run anyway**. Both PCs need DeskBondhu and an account each.
+Open the file and press **Install**. After that, open DeskBondhu from its icon on the desktop or in the Start menu. No administrator password is needed. Only use the file from this page or from [deskbondhu.com](https://deskbondhu.com). DeskBondhu is not signed yet, so Windows may show "Windows protected your PC". If the file came from here, choose **More info**, then **Run anyway**. Both PCs need DeskBondhu and an account each.
 
 When a new version is out, DeskBondhu shows **New version available**. Press **Update** to install it. Your sign-in and address stay the same.
 
