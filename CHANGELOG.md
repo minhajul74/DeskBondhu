@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.1 (29 December 2026)
+
+- The main window shows the version and a link to [deskbondhu.com](https://deskbondhu.com).
+
 ## 0.3.0 (29 December 2026)
 
 - The app has a new name: DeskBondhu. Until version 0.2.2 it was called RemoteSoft.

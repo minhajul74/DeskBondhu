@@ -19,7 +19,7 @@
     <OutputType>WinExe</OutputType>
     <AssemblyName>DeskBondhu</AssemblyName>
     <RootNamespace>DeskBondhu.App</RootNamespace>
-    <Version>0.3.0</Version>
+    <Version>0.3.1</Version>
     <ApplicationIcon>DeskBondhu.ico</ApplicationIcon>
     <TargetFramework>net10.0-windows</TargetFramework>
     <Nullable>enable</Nullable>

@@ -25,7 +25,7 @@
         </Border>
 
         <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
-            <StackPanel Width="376" VerticalAlignment="Center" Margin="0,16">
+            <StackPanel Width="376" VerticalAlignment="Center" Margin="0,16,0,6">
                 <Grid x:Name="SignInPanel">
                     <!-- The shadow has its own border, because an effect blurs the text inside it. -->
                     <Border Style="{StaticResource Card}" BorderThickness="0">
@@ -110,6 +110,11 @@
 
                 <TextBlock x:Name="StatusText" TextWrapping="Wrap" TextAlignment="Center" Margin="0,16,0,0" MinHeight="40"
                            AutomationProperties.LiveSetting="Polite" />
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                    <TextBlock x:Name="VersionText" Foreground="{StaticResource MutedBrush}" FontSize="12" VerticalAlignment="Center" />
+                    <Button x:Name="WebsiteButton" Content="deskbondhu.com" Style="{StaticResource Link}" FontSize="12"
+                            Margin="8,0,0,0" Click="Website_Click" />
+                </StackPanel>
             </StackPanel>
         </ScrollViewer>
     </Grid>

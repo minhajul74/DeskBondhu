@@ -12,6 +12,7 @@ namespace DeskBondhu.App;
 public partial class MainWindow : Window
 {
     private const int MinimumPasswordLength = 8;
+    private static readonly Version AppVersion = Version.Parse(typeof(MainWindow).Assembly.GetName().Version!.ToString(3));
     private readonly UpdateClient _updates = new(new HttpClient { Timeout = TimeSpan.FromSeconds(15) });
     private readonly CancellationTokenSource _closed = new();
     private AppUpdate? _update;
@@ -28,8 +29,11 @@ public partial class MainWindow : Window
         InitializeComponent();
         TitleBar.KeepResponsive(this);
         RtcView.DeleteOldFolders();
+        VersionText.Text = $"Version {AppVersion}";
         if (Administrator.IsActive)
         {
+            // The browser would also run as administrator.
+            WebsiteButton.Visibility = Visibility.Collapsed;
             InstallsButton.Visibility = Visibility.Collapsed;
             InstallsText.Visibility = Visibility.Visible;
         }
@@ -81,8 +85,7 @@ public partial class MainWindow : Window
             return;
         }
 
-        var version = typeof(MainWindow).Assembly.GetName().Version!;
-        _update = await _updates.FindAsync(new Version(version.Major, version.Minor, version.Build), _closed.Token);
+        _update = await _updates.FindAsync(AppVersion, _closed.Token);
         if (_update is not null)
         {
             UpdateText.Text = $"New version available: {_update.Version}";
@@ -221,6 +224,18 @@ public partial class MainWindow : Window
         catch (System.Runtime.InteropServices.COMException)
         {
             StatusText.Text = "Another program is using the clipboard. Try again.";
+        }
+    }
+
+    private void Website_Click(object sender, RoutedEventArgs e)
+    {
+        try
+        {
+            Process.Start(new ProcessStartInfo("https://deskbondhu.com") { UseShellExecute = true })?.Dispose();
+        }
+        catch (Win32Exception)
+        {
+            StatusText.Text = "The browser could not be opened. The address is deskbondhu.com.";
         }
     }
 
