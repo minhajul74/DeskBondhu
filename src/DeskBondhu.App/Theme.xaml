@@ -71,7 +71,7 @@
         <Setter Property="Padding" Value="20" />
     </Style>
 
-    <!-- The normal button is quiet. Primary and Danger are for the main action on a screen. -->
+    <!-- The normal button is quiet. Primary is for the main action on a screen. -->
     <Style TargetType="Button">
         <Setter Property="Background" Value="{StaticResource FieldBrush}" />
         <Setter Property="Foreground" Value="{StaticResource TextBrush}" />
